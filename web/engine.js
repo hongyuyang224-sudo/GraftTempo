@@ -161,7 +161,7 @@ function predictPlant(values, PARAMS) {
     const s6 = _scoreSix(x, M);
     return {
       n_days: 6,
-      verdict: s6 >= 0 ? "Early retest" : "No early flag",
+      verdict: s6 >= 0 ? "Early Retest Recommended" : "No Early Flag",
       verdict_code: s6 >= 0 ? "early_retest" : "early_wait",
       score_7d: null, score_6d: s6, anomaly_flag: false, carry_used: false, prev_window: null, diagnostics: null
     };
@@ -175,11 +175,11 @@ function predictPlant(values, PARAMS) {
   const now = evalW7(x.slice(-7));
   const last = x.length === 8 ? evalW7(x.slice(0, 7)) : null;
   const carry = Boolean(!now.raw && last && last.raw && !last.anomaly_flag);
-  let verdict = "No growth signal", code = "not_ready";
-  if (now.anomaly_flag) { verdict = "Review required"; code = "anomaly_alert"; }
-  else if (now.score_7d >= 0) { verdict = "Growth signal detected"; code = "healed_7d"; }
-  else if (now.score_6d >= 0) { verdict = "Retest suggested"; code = "retest_6d"; }
-  else if (carry) { verdict = "Retest carried forward"; code = "retest_carry1"; }
+  let verdict = "Likely Unhealed", code = "not_ready";
+  if (now.anomaly_flag) { verdict = "Abnormal Signal"; code = "anomaly_alert"; }
+  else if (now.score_7d >= 0) { verdict = "Likely Healed"; code = "healed_7d"; }
+  else if (now.score_6d >= 0) { verdict = "Retest Recommended"; code = "retest_6d"; }
+  else if (carry) { verdict = "Retest Recommended"; code = "retest_carry1"; }
 
   const x7 = x.slice(-7);
   const bf = _basic(x7, M.e7), d = _diff(x7), a = d.map(Math.abs);

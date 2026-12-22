@@ -12,7 +12,7 @@
     ],
     "expected": {
       "n_days": 7,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 0.9594802686392687,
       "score_6d": 0.5612870870156952,
@@ -50,7 +50,7 @@
     ],
     "expected": {
       "n_days": 7,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 1.6822651223295373,
       "score_6d": 0.3434814094717719,
@@ -89,7 +89,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 1.1010078354114063,
       "score_6d": -0.5483530168917482,
@@ -132,7 +132,7 @@
     ],
     "expected": {
       "n_days": 7,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 1.0666215644832433,
       "score_6d": -0.007121178114207835,
@@ -171,7 +171,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 0.832994683791481,
       "score_6d": -0.3934580511067389,
@@ -215,7 +215,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Growth signal detected",
+      "verdict": "Likely Healed",
       "verdict_code": "healed_7d",
       "score_7d": 0.15253742870757137,
       "score_6d": -1.0321815258578413,
@@ -259,7 +259,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Retest suggested",
+      "verdict": "Retest Recommended",
       "verdict_code": "retest_6d",
       "score_7d": -0.40280176410317425,
       "score_6d": 0.3111422535741474,
@@ -303,7 +303,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 0.7269401670499107,
       "score_6d": -0.7477537810342618,
@@ -347,7 +347,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Retest carried forward",
+      "verdict": "Retest Recommended",
       "verdict_code": "retest_carry1",
       "score_7d": -1.3960297558692099,
       "score_6d": -0.6276122417678932,
@@ -391,7 +391,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Growth signal detected",
+      "verdict": "Likely Healed",
       "verdict_code": "healed_7d",
       "score_7d": 0.8813384522341665,
       "score_6d": -0.506017614328972,
@@ -434,7 +434,7 @@
     ],
     "expected": {
       "n_days": 7,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 2.36275393503846,
       "score_6d": 0.6513848407859608,
@@ -473,7 +473,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Retest carried forward",
+      "verdict": "Retest Recommended",
       "verdict_code": "retest_carry1",
       "score_7d": -0.8357878261645513,
       "score_6d": -0.934177250260545,
@@ -517,7 +517,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 0.5812377835725173,
       "score_6d": -0.39715095624988095,
@@ -561,7 +561,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Retest suggested",
+      "verdict": "Retest Recommended",
       "verdict_code": "retest_6d",
       "score_7d": -1.776850696371422,
       "score_6d": 0.6144237648537835,
@@ -605,7 +605,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Retest suggested",
+      "verdict": "Retest Recommended",
       "verdict_code": "retest_6d",
       "score_7d": -1.215248248238405,
       "score_6d": 0.45485951376737477,
@@ -649,7 +649,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Retest carried forward",
+      "verdict": "Retest Recommended",
       "verdict_code": "retest_carry1",
       "score_7d": -1.0837487849517458,
       "score_6d": -0.6415566406559088,
@@ -693,7 +693,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Retest suggested",
+      "verdict": "Retest Recommended",
       "verdict_code": "retest_6d",
       "score_7d": -0.8565971504344678,
       "score_6d": 0.9003406236876277,
@@ -737,7 +737,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "Retest suggested",
+      "verdict": "Retest Recommended",
       "verdict_code": "retest_6d",
       "score_7d": -0.7342250603818972,
       "score_6d": 0.42332570802132113,
@@ -780,7 +780,7 @@
     ],
     "expected": {
       "n_days": 7,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 0.7048630208352775,
       "score_6d": -0.4432572953950415,
@@ -819,7 +819,7 @@
     ],
     "expected": {
       "n_days": 8,
-      "verdict": "No growth signal",
+      "verdict": "Likely Unhealed",
       "verdict_code": "not_ready",
       "score_7d": -2.1878371015650124,
       "score_6d": -0.2602189730173375,
@@ -862,7 +862,7 @@
     ],
     "expected": {
       "n_days": 7,
-      "verdict": "Review required",
+      "verdict": "Abnormal Signal",
       "verdict_code": "anomaly_alert",
       "score_7d": 4.041621860668622,
       "score_6d": 0.3829165160982059,
@@ -899,7 +899,7 @@
     ],
     "expected": {
       "n_days": 6,
-      "verdict": "No early flag",
+      "verdict": "No Early Flag",
       "verdict_code": "early_wait",
       "score_7d": null,
       "score_6d": -0.39376788718295924,
@@ -921,7 +921,7 @@
     ],
     "expected": {
       "n_days": 6,
-      "verdict": "Early retest",
+      "verdict": "Early Retest Recommended",
       "verdict_code": "early_retest",
       "score_7d": null,
       "score_6d": 0.9953373039729444,

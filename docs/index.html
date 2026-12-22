@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="GraftTempo screens for leaf area growth in grafted seedlings using 6 to 8 daily electrical readings. Runs locally in your browser.">
-<title>GraftTempo · Graft signal predictor</title>
+<meta name="description" content="Estimate graft healing from daily electrical signals using leaf area growth as a proxy for recovery. Runs locally in your browser.">
+<title>GraftTempo · Plant Graft Healing Predictor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23105541'/%3E%3Cpath d='M10 31Q11 7 31 9Q31 29 13 27L25 15Z' fill='%23d1ed97'/%3E%3C/svg%3E">
 <style>:root{--ink:#132f28;--green:#116448;--muted:#586e66;--line:#dce6df;--accent:#ccef98}
 *{box-sizing:border-box}
@@ -34,8 +34,8 @@ nav a{color:var(--ink);text-decoration:none;font-weight:550}
 .eyebrow{text-transform:uppercase;color:var(--green);font-size:11px;letter-spacing:1.8px;font-weight:700;gap:8px}
 .eyebrow i{width:24px;border-top:2px solid}
 h1,h2,h3,p{margin:0}
-h1{font:normal clamp(40px,4.5vw,60px)/1.12 Georgia,serif;letter-spacing:-2.6px;margin:9px 0 12px;color:#123f32}
-.intro p{font-size:17px;color:#3f5c50;max-width:545px;line-height:1.55}
+h1{font:normal clamp(34px,3.7vw,49px)/1.12 Georgia,serif;letter-spacing:-1.9px;margin:9px 0 12px;color:#123f32}
+.intro p{text-wrap:balance;font-size:17px;color:#3f5c50;max-width:545px;line-height:1.55}
 .botany{position:absolute;height:100%;width:57%;right:-8%;top:0}
 .work{display:grid;grid-template-columns:42fr 58fr;gap:22px;position:relative;margin-top:-39px}
 .panel,dialog{background:white;border:1px solid var(--line);box-shadow:0 4px 14px #16392b06;border-radius:18px;padding:26px 29px;min-width:0}
@@ -52,11 +52,12 @@ h3{font-size:15px;font-weight:650}
 #fields span{flex-shrink:0;font-size:12px;color:var(--muted);padding:0 10px;border-right:1px solid var(--line)}
 #fields input{width:100%;min-width:0;background:none;border:none;outline:none;padding:11px 10px;font-size:14px;font-variant-numeric:tabular-nums}
 .tools{margin:18px 0;gap:8px;flex-wrap:wrap}
-.tools select{padding:6px 4px;background:white;border:1px solid var(--line);border-radius:7px;max-width:46%}
+.tools select{padding:6px 4px;background:white;border:1px solid var(--line);border-radius:7px;width:135px;max-width:46%}
 .primary{gap:10px;width:100%;background:#12563e;color:white;justify-content:center;font-weight:600;padding:13px 16px;border-radius:10px}
 .primary:hover{background:#083e2c}
 .privacy{font-size:12px;color:var(--muted);justify-content:center;margin-top:14px}
 .privacy svg{width:15px;height:15px}
+.results>.row:first-child{gap:10px;flex-wrap:wrap}
 .badge{color:#53685d;font-size:12px;background:#f0f4ee;padding:4px 10px;border-radius:100px}
 .flag{background:#eaf6e9;margin:17px 0 20px;padding:15px 17px;gap:14px;border-radius:12px;color:#14563f}
 .flag .ico{box-sizing:content-box;background:#ccedc5;padding:9px;border-radius:50%;flex-shrink:0;width:23px;height:23px}
@@ -108,18 +109,18 @@ input[type=file]{font-size:14px;max-width:100%;margin:12px 0 16px}
 nav{height:62px}.links{gap:15px;font-size:13px}.brand{font-size:20px;gap:6px}.brand svg{width:32px;height:32px}
 .intro{max-width:80%}.intro p{font-size:15px;max-width:82%}
 .hero .wrap{padding:28px 0 52px}.botany{width:60%;right:-23%}
-h1{font-size:clamp(34px,6vw,43px);letter-spacing:-1.6px}
+h1{font-size:clamp(30px,5vw,37px);letter-spacing:-1.6px}
 #fields input{font-size:16px}
 .results{scroll-margin-top:12px}
 }
 @media(max-width:530px){
 .wrap{width:92%}.links{gap:10px;font-size:12px}.links .ico{width:13px}
 .intro{max-width:100%}.intro p{max-width:99%;font-size:14px}.hero .wrap{padding:24px 0 44px}
-.eyebrow{font-size:10px}.botany{width:155px;height:68px;right:-25px;top:0;opacity:.88;mask-image:linear-gradient(#000 60%,transparent)}
-h1{margin-bottom:9px;font-size:32px}.panel{padding:19px 16px;border-radius:15px}
+.eyebrow{font-size:10px}.botany{width:133px;height:55px;right:-19px;top:-3px;opacity:.88;mask-image:linear-gradient(#000 60%,transparent)}
+h1{margin-bottom:9px;font-size:clamp(28px,7vw,33px);text-wrap:balance}.panel{padding:19px 16px;border-radius:15px}
 h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
 .flag{padding:13px;gap:10px}.flag .ico{padding:6px;width:19px;height:19px}.flag strong{font-size:16px}
-.scores span,#range{font-size:11px}.scores b{font-size:17px}.scores div+div{padding-left:4%}
+.scores span,#range{font-size:11px}.scores span{display:block;min-height:33px}.results h2{font-size:17px}.badge{font-size:11px}.scores b{font-size:17px}.scores div+div{padding-left:4%}
 .tools select,.tools .text{font-size:12px}#chart{height:165px}
 .under{font-size:12px}.brand{font-size:18px}.brand svg{width:28px}
 }
@@ -140,8 +141,8 @@ h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
 <main>
 <div class="hero"><div class="wrap">
 <div class="intro"><div class="eyebrow"><i></i> Plant electrophysiology</div>
-<h1>Graft signal predictor</h1>
-<p>Use daily electrical signals to screen grafted seedlings for leaf area growth and decide when to measure again.</p></div>
+<h1>Plant Graft Healing Predictor</h1>
+<p>Assess graft healing status from daily electrical signals using machine learning.</p></div>
 <svg class="botany" viewBox="0 0 600 265" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <linearGradient id="green" x1="0" y1="1" x2=".8" y2="0"><stop stop-color="#115840"/><stop offset=".55" stop-color="#4b8c4b"/><stop offset="1" stop-color="#8fb748"/></linearGradient>
@@ -192,7 +193,7 @@ h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
 <div id="fields"></div>
 <div class="row tools"><button type="button" class="text" id="paste"><svg class="ico"><use href="#upload"/></svg> Paste or import CSV</button>
 <select id="examples" aria-label="Load example">
-<option value="">Load example</option><option value="growth">Growth signal</option><option value="repeat">Retest</option><option value="carry">Carryover</option><option value="review">Anomaly review</option><option value="wait">No signal</option>
+<option value="">Load example</option><option value="growth">Likely Healed</option><option value="wait">Likely Unhealed</option><option value="repeat">Retest Recommended (6-day)</option><option value="carry">Retest Recommended (carryover)</option><option value="review">Abnormal Signal</option>
 </select></div>
 <p id="error" role="alert"></p>
 <button class="primary" type="submit">Run prediction <svg class="ico"><use href="#arrow"/></svg></button>
@@ -200,7 +201,7 @@ h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
 <div class="privacy"><svg class="ico"><use href="#shield"/></svg> Your readings stay in this browser</div>
 </section>
 <section class="panel results" aria-label="Prediction results">
-<div class="row"><h2>Prediction</h2><span class="badge" id="source"></span></div>
+<div class="row"><h2>Graft healing assessment</h2><span class="badge" id="source"></span></div>
 <div id="verdict" aria-live="polite"></div>
 <div class="row charthead"><h3>Signal trajectory</h3><span id="range"></span></div>
 <div id="chart"></div>
@@ -208,18 +209,22 @@ h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
 <details id="diagnostics"><summary>View diagnostics</summary><div id="metrics"></div></details>
 </section>
 </div>
-<div class="row under"><span>Research use only · Leaf area growth is an indirect measure of recovery.</span>
+<div class="row under"><span>Research use only · GraftTempo uses leaf area growth as a proxy for post-grafting recovery.</span>
 <button class="text" id="export"><svg class="ico"><use href="#download"/></svg>Download result</button></div>
 <section id="guide"><h2>How it works</h2>
 <details open><summary>How do I prepare a reading?</summary>
 <p>Use one seedling and one recording per day, starting on or after grafting. For each filtered recording, take the absolute value of every electrical potential sample and then find the median. Keep the original recording scale. For example, −0.6, −0.4 and 0.5 give a median of 0.5.</p>
 <p>Day 1 denotes the oldest reading in the chosen window. Use the most recent consecutive days. The study used roughly five-minute recordings. Removing zero samples from raw signals reproduced 1,210 of 1,211 paired filtered recordings. Prefer the supplied filtered series for replication. Never fill missing days with zero or join readings across gaps.</p>
 <p>Paste 6–8 values in time order or import a CSV with a single row or column of values. A two-column file with the header <code>day,median</code> accepts consecutive nonnegative day numbers. <a id="sample" download="grafttempo-example.csv">Download example CSV</a></p></details>
-<details><summary>Which window should I choose?</summary><p><b>6 days</b> gives an early retest prompt only. <b>7 days</b> adds the primary growth screen and anomaly review. <b>8 days</b> lets the model check the preceding seven days. A previous positive screen can prompt one more retest if the previous window passed anomaly review. It cannot be carried twice.</p>
-<p>Each branch triggers at a score of zero or higher. Scores are decision margins. A review flag always takes priority. Check the plant, patch contact and recording before interpreting leaf growth. Change-point and trend diagnostics do not change the result.</p></details>
+<details><summary>Which window should I choose?</summary><p><b>6 days</b> gives an early retest prompt only. <b>7 days</b> adds the healing classifier and anomaly detection. <b>8 days</b> also checks the preceding seven-day window. If that window suggested recovery without an anomaly, it can prompt one extra retest.</p>
+<p>Each branch triggers at a score of zero or higher. Scores are decision margins. Change-point and trend diagnostics do not change the result.</p></details>
+<details><summary>What do the results mean?</summary>
+<p>GraftTempo estimates graft healing status using leaf area growth as a proxy for post-grafting recovery. The study did not directly measure tissue healing.</p>
+<p><b>Likely Healed</b> means the seven-day signal suggests recovery. <b>Likely Unhealed</b> means the signal currently provides insufficient evidence of recovery. Continue monitoring the seedling.</p>
+<p><b>Retest Recommended</b> means the six-day ensemble or a previous window suggests recovery. Repeat the measurement. <b>Abnormal Signal</b> takes priority over all other results. Inspect the plant and sensor contact before assessing healing.</p></details>
 <details><summary>What evidence supports the model?</summary>
-<p>Seven batches contributed 103 trajectories. Only two batches had daily leaf area labels, covering 22 trajectories and 105 overlapping windows. In exploratory batch holdout evaluation, the combined screen flagged 88 of 91 positive windows and 2 of 14 negative windows. This gives 91.2% balanced accuracy when retests count as positive, before anomaly review.</p>
-<p>Review caught 5 of 6 evaluable events on the event day and flagged 8 of 91 growth-positive windows. These data also informed model selection. The browser uses a full-data refit. Independent validation is pending. The model cannot establish vascular reconnection, graft survival or advance warning of failure.</p></details>
+<p>Seven batches contributed 103 trajectories. Only two batches had daily leaf area labels, covering 22 trajectories and 105 overlapping windows. In exploratory batch holdout evaluation, the combined screen flagged 88 of 91 positive windows and 2 of 14 negative windows. This gives 91.2% balanced accuracy for the leaf area growth proxy when retests count as positive, before anomaly detection.</p>
+<p>Anomaly detection flagged 5 of 6 evaluable events on the event day and 8 of 91 growth-positive windows. These data also informed model selection. The browser uses a full-data refit. Independent validation is pending. The model cannot establish vascular reconnection, graft survival or advance warning of failure.</p></details>
 </section>
 <footer>GraftTempo v1.0 <span>Frozen model · 19 Dec 2026</span></footer>
 </div></main>
@@ -393,7 +398,7 @@ function predictPlant(values, PARAMS) {
     const s6 = _scoreSix(x, M);
     return {
       n_days: 6,
-      verdict: s6 >= 0 ? "Early retest" : "No early flag",
+      verdict: s6 >= 0 ? "Early Retest Recommended" : "No Early Flag",
       verdict_code: s6 >= 0 ? "early_retest" : "early_wait",
       score_7d: null, score_6d: s6, anomaly_flag: false, carry_used: false, prev_window: null, diagnostics: null
     };
@@ -407,11 +412,11 @@ function predictPlant(values, PARAMS) {
   const now = evalW7(x.slice(-7));
   const last = x.length === 8 ? evalW7(x.slice(0, 7)) : null;
   const carry = Boolean(!now.raw && last && last.raw && !last.anomaly_flag);
-  let verdict = "No growth signal", code = "not_ready";
-  if (now.anomaly_flag) { verdict = "Review required"; code = "anomaly_alert"; }
-  else if (now.score_7d >= 0) { verdict = "Growth signal detected"; code = "healed_7d"; }
-  else if (now.score_6d >= 0) { verdict = "Retest suggested"; code = "retest_6d"; }
-  else if (carry) { verdict = "Retest carried forward"; code = "retest_carry1"; }
+  let verdict = "Likely Unhealed", code = "not_ready";
+  if (now.anomaly_flag) { verdict = "Abnormal Signal"; code = "anomaly_alert"; }
+  else if (now.score_7d >= 0) { verdict = "Likely Healed"; code = "healed_7d"; }
+  else if (now.score_6d >= 0) { verdict = "Retest Recommended"; code = "retest_6d"; }
+  else if (carry) { verdict = "Retest Recommended"; code = "retest_carry1"; }
 
   const x7 = x.slice(-7);
   const bf = _basic(x7, M.e7), d = _diff(x7), a = d.map(Math.abs);
@@ -445,13 +450,13 @@ const examples = {
   wait: [0.445281,0.480609,0.5865025,0.58684,0.55914,0.559577,0.583037,0.5867515]
 };
 const notes = {
-  healed_7d: ["The seven-day trend suggests leaf area growth. Confirm with a leaf measurement.", ""],
-  retest_6d: ["Only the six-day screen triggered. Measure leaf area again.", "warn"],
-  retest_carry1: ["The preceding window triggered a retest. Check leaf area again today.", "warn"],
-  anomaly_alert: ["Inspect the plant and sensor contact before interpreting growth.", "warn"],
-  not_ready: ["Neither screen triggered. Continue daily measurements.", "off"],
-  early_wait: ["Collect a seventh reading for the full screen and anomaly check.", "off"],
-  early_retest: ["Recheck leaf area. Anomaly screening requires a seventh day.", "warn"]
+  healed_7d: ["The seven-day signal suggests recovery. Check for leaf area growth.", ""],
+  retest_6d: ["Only the six-day ensemble suggests recovery. Measure leaf area again.", "warn"],
+  retest_carry1: ["The previous window showed signs of recovery. Repeat the measurement today.", "warn"],
+  anomaly_alert: ["Inspect the graft and sensor contact before assessing healing.", "warn"],
+  not_ready: ["The signal shows no clear sign of recovery yet. Continue daily measurements.", "off"],
+  early_wait: ["Collect a seventh reading for a healing assessment and anomaly detection.", "off"],
+  early_retest: ["Recheck leaf area. A healing assessment requires a seventh reading.", "warn"]
 };
 let report = null, example = null;
 const tabs = [...document.querySelectorAll("[data-days]")];
@@ -539,7 +544,7 @@ function run() {
   try {
     const values = fields().map(i => number(i.value));
     const result = predictPlant(values, WEIGHTS);
-    report = {model:WEIGHTS.model_name,version:WEIGHTS.version,example,values,result};
+    report = {model:WEIGHTS.model_name,assessment:"Plant Graft Healing Predictor",proxy:"Leaf area growth is an indirect indicator of recovery.",version:WEIGHTS.version,example,values,result};
     const r = result, d = r.diagnostics;
     const [note,cls] = notes[r.verdict_code];
     $("source").textContent = example ? "Example data" : "Your readings";
@@ -547,14 +552,14 @@ function run() {
     $("range").textContent = values.length+" consecutive days";
     chart();
     const score = (key,value,style) => '<div><span>'+key+'</span><b class="'+style+'">'+value+'</b></div>';
-    $("scores").innerHTML = score("7-day score",fmt(r.score_7d),d && r.score_7d>=0?"on":"") +
-      score("6-day score",fmt(r.score_6d),r.score_6d>=0?"on":"") +
-      score("Anomaly check",!d?"N/A":r.anomaly_flag?"Review":"Clear",!d?"":r.anomaly_flag?"review":"on");
+    $("scores").innerHTML = score("Healing score",fmt(r.score_7d),d && r.score_7d>=0?"on":"") +
+      score("Retest score",fmt(r.score_6d),r.score_6d>=0?"on":"") +
+      score("Anomaly detection",!d?"N/A":r.anomaly_flag?"Abnormal":"Clear",!d?"":r.anomaly_flag?"review":"on");
     $("diagnostics").hidden = $("export").disabled = false;
     const line = (a,b) => '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
-    $("metrics").innerHTML = '<p>Scores trigger at zero or above. They are not probabilities.</p>' +
-      (d ? line("Previous window",!r.prev_window?"Needs 8 days":r.prev_window.anomaly_flag?"Flagged for review":r.prev_window.raw?"Triggered":"No trigger") +
-      line("Carryover",r.anomaly_flag?"Review takes priority":r.carry_used?"Used once":"Unused") +
+    $("metrics").innerHTML = '<p>The healing score uses seven days and the retest score uses six. Scores trigger at zero or above. They are not probabilities.</p>' +
+      (d ? line("Previous window",!r.prev_window?"Needs 8 days":r.prev_window.anomaly_flag?"Abnormal Signal":r.prev_window.raw?"Triggered":"No trigger") +
+      line("Carryover",r.anomaly_flag?"Anomaly takes priority":r.carry_used?"Used once":"Unused") +
       line("Stabilized recent change ratio",d.R7.toFixed(4)) +
       line("Consecutive declines",d.consec_drop) +
       line("Recent change point (BOCPD)",(100*d.bocpd_pcp2).toFixed(1)+"%") +

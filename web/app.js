@@ -8,13 +8,13 @@ const examples = {
   wait: [0.445281,0.480609,0.5865025,0.58684,0.55914,0.559577,0.583037,0.5867515]
 };
 const notes = {
-  healed_7d: ["The seven-day trend suggests leaf area growth. Confirm with a leaf measurement.", ""],
-  retest_6d: ["Only the six-day screen triggered. Measure leaf area again.", "warn"],
-  retest_carry1: ["The preceding window triggered a retest. Check leaf area again today.", "warn"],
-  anomaly_alert: ["Inspect the plant and sensor contact before interpreting growth.", "warn"],
-  not_ready: ["Neither screen triggered. Continue daily measurements.", "off"],
-  early_wait: ["Collect a seventh reading for the full screen and anomaly check.", "off"],
-  early_retest: ["Recheck leaf area. Anomaly screening requires a seventh day.", "warn"]
+  healed_7d: ["The seven-day signal suggests recovery. Check for leaf area growth.", ""],
+  retest_6d: ["Only the six-day ensemble suggests recovery. Measure leaf area again.", "warn"],
+  retest_carry1: ["The previous window showed signs of recovery. Repeat the measurement today.", "warn"],
+  anomaly_alert: ["Inspect the graft and sensor contact before assessing healing.", "warn"],
+  not_ready: ["The signal shows no clear sign of recovery yet. Continue daily measurements.", "off"],
+  early_wait: ["Collect a seventh reading for a healing assessment and anomaly detection.", "off"],
+  early_retest: ["Recheck leaf area. A healing assessment requires a seventh reading.", "warn"]
 };
 let report = null, example = null;
 const tabs = [...document.querySelectorAll("[data-days]")];
@@ -102,7 +102,7 @@ function run() {
   try {
     const values = fields().map(i => number(i.value));
     const result = predictPlant(values, WEIGHTS);
-    report = {model:WEIGHTS.model_name,version:WEIGHTS.version,example,values,result};
+    report = {model:WEIGHTS.model_name,assessment:"Plant Graft Healing Predictor",proxy:"Leaf area growth is an indirect indicator of recovery.",version:WEIGHTS.version,example,values,result};
     const r = result, d = r.diagnostics;
     const [note,cls] = notes[r.verdict_code];
     $("source").textContent = example ? "Example data" : "Your readings";
@@ -110,14 +110,14 @@ function run() {
     $("range").textContent = values.length+" consecutive days";
     chart();
     const score = (key,value,style) => '<div><span>'+key+'</span><b class="'+style+'">'+value+'</b></div>';
-    $("scores").innerHTML = score("7-day score",fmt(r.score_7d),d && r.score_7d>=0?"on":"") +
-      score("6-day score",fmt(r.score_6d),r.score_6d>=0?"on":"") +
-      score("Anomaly check",!d?"N/A":r.anomaly_flag?"Review":"Clear",!d?"":r.anomaly_flag?"review":"on");
+    $("scores").innerHTML = score("Healing score",fmt(r.score_7d),d && r.score_7d>=0?"on":"") +
+      score("Retest score",fmt(r.score_6d),r.score_6d>=0?"on":"") +
+      score("Anomaly detection",!d?"N/A":r.anomaly_flag?"Abnormal":"Clear",!d?"":r.anomaly_flag?"review":"on");
     $("diagnostics").hidden = $("export").disabled = false;
     const line = (a,b) => '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
-    $("metrics").innerHTML = '<p>Scores trigger at zero or above. They are not probabilities.</p>' +
-      (d ? line("Previous window",!r.prev_window?"Needs 8 days":r.prev_window.anomaly_flag?"Flagged for review":r.prev_window.raw?"Triggered":"No trigger") +
-      line("Carryover",r.anomaly_flag?"Review takes priority":r.carry_used?"Used once":"Unused") +
+    $("metrics").innerHTML = '<p>The healing score uses seven days and the retest score uses six. Scores trigger at zero or above. They are not probabilities.</p>' +
+      (d ? line("Previous window",!r.prev_window?"Needs 8 days":r.prev_window.anomaly_flag?"Abnormal Signal":r.prev_window.raw?"Triggered":"No trigger") +
+      line("Carryover",r.anomaly_flag?"Anomaly takes priority":r.carry_used?"Used once":"Unused") +
       line("Stabilized recent change ratio",d.R7.toFixed(4)) +
       line("Consecutive declines",d.consec_drop) +
       line("Recent change point (BOCPD)",(100*d.bocpd_pcp2).toFixed(1)+"%") +

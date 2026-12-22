@@ -299,7 +299,7 @@ def load_params(path: pathlib.Path = PARAMS_PATH) -> dict[str, Any]:
 
 
 def predict_plant(values: list[float], params: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Predict current graft leaf-area status + anomaly gate + BOCPD diagnostics."""
+    """Estimate graft healing from the leaf area growth proxy and report diagnostics."""
     if params is None:
         params = load_params()
     if len(values) not in (6, 7, 8):
@@ -319,7 +319,7 @@ def predict_plant(values: list[float], params: dict[str, Any] | None = None) -> 
         s6 = _score_six(x, M)
         return {
             "n_days": 6,
-            "verdict": "Early retest" if s6 >= 0.0 else "No early flag",
+            "verdict": "Early Retest Recommended" if s6 >= 0.0 else "No Early Flag",
             "verdict_code": "early_retest" if s6 >= 0.0 else "early_wait",
             "score_7d": None,
             "score_6d": s6,
@@ -340,15 +340,15 @@ def predict_plant(values: list[float], params: dict[str, Any] | None = None) -> 
     carry = bool((not now["raw"]) and (last is not None) and last["raw"] and (not last["anomaly_flag"]))
 
     if now["anomaly_flag"]:
-        verdict, code = "Review required", "anomaly_alert"
+        verdict, code = "Abnormal Signal", "anomaly_alert"
     elif now["score_7d"] >= 0.0:
-        verdict, code = "Growth signal detected", "healed_7d"
+        verdict, code = "Likely Healed", "healed_7d"
     elif now["score_6d"] >= 0.0:
-        verdict, code = "Retest suggested", "retest_6d"
+        verdict, code = "Retest Recommended", "retest_6d"
     elif carry:
-        verdict, code = "Retest carried forward", "retest_carry1"
+        verdict, code = "Retest Recommended", "retest_carry1"
     else:
-        verdict, code = "No growth signal", "not_ready"
+        verdict, code = "Likely Unhealed", "not_ready"
 
     return {
         "n_days": len(x),
@@ -380,7 +380,7 @@ def _parse_cli_values(args: argparse.Namespace) -> list[float]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="GraftTempo | Screen leaf area growth from 6 to 8 daily electrical signals")
+    parser = argparse.ArgumentParser(description="GraftTempo | Plant Graft Healing Predictor | Leaf area growth is a proxy for recovery.")
     parser.add_argument("nums", nargs="*", help="6 to 8 daily medians of absolute potential")
     parser.add_argument("--values", type=str, default="", help="6 to 8 comma- or space-separated values")
     parser.add_argument("--params", type=str, default=str(PARAMS_PATH), help="GraftTempo JSON weights")

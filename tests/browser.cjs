@@ -16,14 +16,18 @@ const {pathToFileURL} = require("url");
     const txt = s=>page.locator(s).innerText();
     const fit = async () => assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await fit();
+    assert.equal(await txt("h1"),"Plant Graft Healing Predictor");
     await page.screenshot({path:"build/desktop.png"});
-    const examples = {repeat:"Retest suggested",carry:"Retest carried forward",review:"Review required",wait:"No growth signal",growth:"Growth signal detected"};
+    const examples = {repeat:"Retest Recommended",carry:"Retest Recommended",review:"Abnormal Signal",wait:"Likely Unhealed",growth:"Likely Healed"};
     for(const [key,val] of Object.entries(examples)){
       await page.selectOption("#examples",key);
       assert.equal(await txt("#verdict strong"),val);
+      if(key==="carry") assert.match(await txt("#verdict p"),/previous window/);
+      if(key==="repeat") assert.match(await txt("#verdict p"),/six-day ensemble/);
     }
     await page.click('[data-days="6"]');
     assert.equal(await txt(".scores div:last-child b"),"N/A");
+    assert.match(await txt("#verdict strong"),/^(Early Retest Recommended|No Early Flag)$/);
     await page.click('[data-days="7"]');
     assert.equal(await page.locator("#fields input").count(),7);
     await page.click("#clear");
@@ -43,6 +47,8 @@ const {pathToFileURL} = require("url");
     const report=JSON.parse(fs.readFileSync(await file.path()));
     assert.equal(report.model,"GraftTempo");
     assert.equal(report.result.n_days,7);
+    assert.equal(report.result.verdict,await txt("#verdict strong"));
+    assert.match(report.proxy,/Leaf area growth/);
     await page.click("#diagnostics summary");
     assert.match(await txt("#metrics"),/BOCPD/);
     await page.reload();

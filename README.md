@@ -1,14 +1,16 @@
-# GraftTempo
+# GraftTempo · Plant Graft Healing Predictor
 
 [**Open the English predictor**](https://hongyuyang224-sudo.github.io/GraftTempo/) · [Frozen weights](weights/grafttempo.json) · [Raw recordings and labels](data/raw/) · [Data guide](data/README.md)
 
-GraftTempo uses daily electrical signals from one grafted seedling to screen for leaf area growth. The output helps prioritize leaf measurements and checks of the plant and sensor. Leaf area growth is an indirect marker of recovery. Vascular reconnection and graft survival require separate observations.
+Assess graft healing status from daily electrical signals using machine learning.
+
+GraftTempo estimates graft healing status using **leaf area growth as a proxy for post-grafting recovery**. The training labels record leaf area growth. Tissue healing, vascular reconnection and graft survival require separate observations.
 
 ## Model architecture
 
-<a href="figures/GraftTempo_architecture.svg"><img src="figures/GraftTempo_architecture.svg" width="100%" alt="GraftTempo combines a seven-day anomaly screen and growth classifier with a six-day convolutional ensemble. The highlighted decision path leads to a retest."></a>
+<a href="figures/GraftTempo_architecture.svg"><img src="figures/GraftTempo_architecture.svg" width="100%" alt="GraftTempo combines anomaly detection, a seven-day healing classifier and a six-day retest ensemble. The highlighted path gives Retest Recommended."></a>
 
-In this example, the six-day ensemble triggers a **retest** (+0.181). The seven-day growth score (−1.577) and the anomaly score (−1.019) both fall below zero. The example uses the frozen model fitted on all available training data.
+The example shows **Retest Recommended**. The six-day retest score is +0.181. The seven-day healing score (−1.577) and the anomaly score (−1.019) both fall below zero. The diagram uses the frozen model fitted on the full training set.
 
 [Full-size SVG](figures/GraftTempo_architecture.svg) · [Editable SVG](figures/GraftTempo_architecture_editable.svg) · [Vector PDF](figures/GraftTempo_architecture.pdf)
 
@@ -29,32 +31,41 @@ from grafttempo import predict_plant
 
 result = predict_plant([0.5557295, 0.49522, 0.475761, 0.556325,
                         0.6126535, 0.57886, 0.52812, 0.602097])
-print(result["verdict"])  # Growth signal detected
+print(result["verdict"])  # Likely Healed
 ```
 
 ### Interpreting the output
 
+| Result | What triggered it | Next step |
+|---|---|---|
+| **Likely Healed** | The seven-day healing classifier detected a pattern associated with leaf area growth. | Check leaf area growth and assess the graft directly. |
+| **Likely Unhealed** | Neither current branch nor an eligible previous window indicated recovery. | Continue daily monitoring. The result alone cannot establish graft failure. |
+| **Retest Recommended** | The six-day retest ensemble or one eligible previous window suggested recovery. | Repeat the measurement and check leaf area. |
+| **Abnormal Signal** | Anomaly detection flagged the current window. This takes priority over all other results. | Inspect the plant, patch contact and recording before assessing healing. |
+
+### Choosing a window
+
 | Available readings | Computation | Interpretation |
 |---|---|---|
-| 6 | Five contrastively trained 1D CNNs, PCA and RBF SVMs | Early retest prompt only. No anomaly check or carryover. |
-| 7 | Seven-day logistic regression plus the six-day ensemble and an independent anomaly SVM | Review takes priority. Otherwise a positive seven-day screen suggests growth. A six-day-only trigger suggests retesting. |
-| 8 | Compare the current and preceding seven-day windows | A preceding trigger can prompt one retest if its anomaly screen was clear and both current growth scores are negative. Carryover never propagates twice. |
+| 6 | Five contrastively trained 1D CNNs, PCA and RBF SVMs | Only an early retest prompt is available. A healing assessment and anomaly detection require seven days. |
+| 7 | Seven-day logistic regression plus the six-day ensemble and an independent anomaly SVM | The healing classifier, retest ensemble and anomaly detection produce one of the four results above. |
+| 8 | Compare the current and preceding seven-day windows | A previous trigger can prompt one retest if the previous window was free of anomalies and both current scores are negative. Carryover never propagates twice. |
 
-Scores trigger at zero or above and are uncalibrated decision margins. `verdict_code` is the final decision. The legacy code `healed_7d` means a positive leaf area growth screen. The `carry_used` flag records eligibility before the current anomaly override. Bayesian online change-point detection (BOCPD), segmented trend and decline indicators are auxiliary diagnostics.
+Scores trigger at zero or above. They are decision margins. Healing probabilities have not been calibrated. The browser, JSON export and Python API share the same `verdict` text. The stable `verdict_code` distinguishes `retest_6d` from `retest_carry1` even though both display **Retest Recommended**. The `carry_used` flag records eligibility before the current anomaly override. Bayesian online change-point detection (BOCPD), segmented trend and decline indicators are auxiliary diagnostics.
 
 ## Evidence and limitations
 
 The study contains **103 trajectories across seven batches**. Only 22 trajectories in two batches have daily leaf area labels. Some windows overlap by six days. Different identifiers for two control seedlings may refer to the same physical source. Both were kept in the same batch.
 
-Exploratory results from [held-out batches](data/holdout.csv) on 105 overlapping leaf-labelled windows, before anomaly review, count retests as positive.
+The exploratory [batch holdout evaluation](data/holdout.csv) used 105 overlapping windows with **leaf area growth labels**. It counted retests as positive before anomaly detection.
 
 | Rule | Growth windows detected | Negative windows flagged | Balanced accuracy |
 |---|---:|---:|---:|
-| Seven-day screen | 67 / 91 | 1 / 14 | 83.2% |
+| Seven-day healing classifier | 67 / 91 | 1 / 14 | 83.2% |
 | Plus six-day retest | 80 / 91 | 2 / 14 | 86.8% |
 | Plus one carryover | 88 / 91 | 2 / 14 | 91.2% |
 
-The separate anomaly check flagged 5 of 6 evaluable events on the event day and 8 of 91 growth-positive windows. One additional event lacked an event-day recording. The 91.2% figure evaluates the binary screening rule before anomaly review. All labelled negative windows ended on days 6 or 7. Later false positives and reversals in growth status remain uncertain.
+Anomaly detection flagged 5 of 6 evaluable events on the event day and 8 of 91 growth-positive windows. One additional event lacked an event-day recording. The 91.2% figure measures agreement with the leaf area growth proxy before anomaly detection. Accuracy for tissue healing remains unknown. All labelled negative windows ended on days 6 or 7. Later false positives and reversals in growth status remain uncertain.
 
 These batches informed model selection. Independent prospective validation is pending. The released predictor uses a full-data refit. Running it on the same records will give different results from held-out evaluation.
 
@@ -82,4 +93,4 @@ python -m pip install -r training/requirements.txt
 python training/refit.py
 ```
 
-The refit uses 417 unlabelled windows for contrastive training and 36 supervised reference windows (14 negative and the first positive per labelled trajectory) for the growth classifiers. The anomaly SVM uses all 111 labelled or event windows. The output goes to `build/refit.json` and is compared with the frozen scores across 528 seven-day windows. Differences across machine and library builds are possible. This command refits the deployed predictor. The exploratory holdout results are provided separately as a per-window audit table.
+The refit uses 417 unlabelled windows for contrastive training and 36 supervised reference windows (14 negative and the first positive per labelled trajectory) for the healing classifier and retest ensemble. The anomaly SVM uses all 111 labelled or event windows. The output goes to `build/refit.json` and is compared with the frozen scores across 528 seven-day windows. Differences across machine and library builds are possible. This command refits the deployed predictor. The exploratory holdout results are provided separately as a per-window audit table.
