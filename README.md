@@ -4,6 +4,14 @@
 
 GraftTempo uses daily electrical signals from one grafted seedling to screen for leaf area growth. The output helps prioritize leaf measurements and checks of the plant and sensor. Leaf area growth is an indirect marker of recovery. Vascular reconnection and graft survival require separate observations.
 
+## Model architecture
+
+<a href="figures/GraftTempo_architecture.svg"><img src="figures/GraftTempo_architecture.svg" width="100%" alt="GraftTempo combines a seven-day anomaly screen and growth classifier with a six-day convolutional ensemble. The highlighted decision path leads to a retest."></a>
+
+In this example, the six-day ensemble triggers a **retest** (+0.181). The seven-day growth score (−1.577) and the anomaly score (−1.019) both fall below zero. The example uses the frozen model fitted on all available training data.
+
+[Full-size SVG](figures/GraftTempo_architecture.svg) · [Editable SVG](figures/GraftTempo_architecture_editable.svg) · [Vector PDF](figures/GraftTempo_architecture.pdf)
+
 ## Run a prediction
 
 Open the [web app](https://hongyuyang224-sudo.github.io/GraftTempo/) or download [the single HTML file](https://raw.githubusercontent.com/hongyuyang224-sudo/GraftTempo/main/docs/index.html) and open it offline. All inference runs in the browser. No server receives the readings. Load an example, enter daily values, or import a CSV with consecutive `day,median` rows. Export the result as JSON.
