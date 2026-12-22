@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="GraftTempo screens for leaf area growth in grafted seedlings using 6 to 8 daily electrical readings. Runs locally in your browser.">
+<title>GraftTempo · Graft signal predictor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23105541'/%3E%3Cpath d='M10 31Q11 7 31 9Q31 29 13 27L25 15Z' fill='%23d1ed97'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="leaf" viewBox="0 0 42 42"><rect x="1" y="1" width="40" height="40" rx="12" fill="#11533f"/><path d="M10 31Q11 8 32 9Q32 29 14 28L26 15Z" fill="#d8f299"/><path d="M6 23h8l3-5 3 8 3-5h12" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 4v12M7 9l5-5 5 5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 4v11M7 10l5 5 5-5"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-4"/></symbol>
+</defs></svg>
+<header><nav class="wrap"><a class="brand" href="#"><svg aria-hidden="true"><use href="#leaf"/></svg>GraftTempo</a>
+<div class="links"><a href="#guide">How it works</a><a href="https://github.com/hongyuyang224-sudo/GraftTempo" target="_blank" rel="noopener">GitHub <svg class="ico external"><use href="#arrow"/></svg></a></div></nav></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="intro"><div class="eyebrow"><i></i> Plant electrophysiology</div>
+<h1>Graft signal predictor</h1>
+<p>Use daily electrical signals to screen grafted seedlings for leaf area growth and decide when to measure again.</p></div>
+<!--ART-->
+</div></div>
+<div class="wrap">
+<div class="work">
+<section class="panel inputs">
+<div class="row"><h2>Daily readings</h2><button type="button" class="text" id="clear">Clear</button></div>
+<p class="hint">Enter the median absolute potential for each day, from oldest to newest. <a href="#guide">Input guide</a></p>
+<form id="form">
+<div class="tabs" role="group" aria-label="Consecutive days">
+<button type="button" data-days="6">6 days</button><button type="button" data-days="7">7 days</button><button type="button" data-days="8">8 days</button></div>
+<div id="fields"></div>
+<div class="row tools"><button type="button" class="text" id="paste"><svg class="ico"><use href="#upload"/></svg> Paste or import CSV</button>
+<select id="examples" aria-label="Load example">
+<option value="">Load example</option><option value="growth">Growth signal</option><option value="repeat">Retest</option><option value="carry">Carryover</option><option value="review">Anomaly review</option><option value="wait">No signal</option>
+</select></div>
+<p id="error" role="alert"></p>
+<button class="primary" type="submit">Run prediction <svg class="ico"><use href="#arrow"/></svg></button>
+</form>
+<div class="privacy"><svg class="ico"><use href="#shield"/></svg> Your readings stay in this browser</div>
+</section>
+<section class="panel results" aria-label="Prediction results">
+<div class="row"><h2>Prediction</h2><span class="badge" id="source"></span></div>
+<div id="verdict" aria-live="polite"></div>
+<div class="row charthead"><h3>Signal trajectory</h3><span id="range"></span></div>
+<div id="chart"></div>
+<div class="scores" id="scores"></div>
+<details id="diagnostics"><summary>View diagnostics</summary><div id="metrics"></div></details>
+</section>
+</div>
+<div class="row under"><span>Research use only · Leaf area growth is an indirect measure of recovery.</span>
+<button class="text" id="export"><svg class="ico"><use href="#download"/></svg>Download result</button></div>
+<section id="guide"><h2>How it works</h2>
+<details open><summary>How do I prepare a reading?</summary>
+<p>Use one seedling and one recording per day, starting on or after grafting. For each filtered recording, take the absolute value of every electrical potential sample and then find the median. Keep the original recording scale. For example, −0.6, −0.4 and 0.5 give a median of 0.5.</p>
+<p>Day 1 denotes the oldest reading in the chosen window. Use the most recent consecutive days. The study used roughly five-minute recordings. Removing zero samples from raw signals reproduced 1,210 of 1,211 paired filtered recordings. Prefer the supplied filtered series for replication. Never fill missing days with zero or join readings across gaps.</p>
+<p>Paste 6–8 values in time order or import a CSV with a single row or column of values. A two-column file with the header <code>day,median</code> accepts consecutive nonnegative day numbers. <a id="sample" download="grafttempo-example.csv">Download example CSV</a></p></details>
+<details><summary>Which window should I choose?</summary><p><b>6 days</b> gives an early retest prompt only. <b>7 days</b> adds the primary growth screen and anomaly review. <b>8 days</b> lets the model check the preceding seven days. A previous positive screen can prompt one more retest if the previous window passed anomaly review. It cannot be carried twice.</p>
+<p>Each branch triggers at a score of zero or higher. Scores are decision margins. A review flag always takes priority. Check the plant, patch contact and recording before interpreting leaf growth. Change-point and trend diagnostics do not change the result.</p></details>
+<details><summary>What evidence supports the model?</summary>
+<p>Seven batches contributed 103 trajectories. Only two batches had daily leaf area labels, covering 22 trajectories and 105 overlapping windows. In exploratory batch holdout evaluation, the combined screen flagged 88 of 91 positive windows and 2 of 14 negative windows. This gives 91.2% balanced accuracy when retests count as positive, before anomaly review.</p>
+<p>Review caught 5 of 6 evaluable events on the event day and flagged 8 of 91 growth-positive windows. These data also informed model selection. The browser uses a full-data refit. Independent validation is pending. The model cannot establish vascular reconnection, graft survival or advance warning of failure.</p></details>
+</section>
+<footer>GraftTempo v1.0 <span>Frozen model · 19 Dec 2026</span></footer>
+</div></main>
+<dialog id="importer"><form method="dialog"><div class="row"><h2>Import daily readings</h2><button aria-label="Close" class="text">✕</button></div></form>
+<p class="hint">Paste 6–8 consecutive daily medians, separated by commas, spaces or line breaks. You can also load a CSV file.</p>
+<textarea id="bulk" rows="5" aria-label="Daily medians" placeholder="0.52, 0.54, 0.51, 0.50, 0.48, 0.53, 0.56"></textarea>
+<input type="file" id="file" accept=".csv,.txt,text/csv,text/plain">
+<p id="badimport" role="alert"></p><button class="primary" id="apply">Use readings</button></dialog>
+<script>
+const WEIGHTS = /*WEIGHTS*/;
+/*ENGINE*/
+/*APP*/
+</script></body></html>

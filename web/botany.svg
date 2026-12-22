@@ -1,0 +1,37 @@
+<svg class="botany" viewBox="0 0 600 265" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="green" x1="0" y1="1" x2=".8" y2="0"><stop stop-color="#115840"/><stop offset=".55" stop-color="#4b8c4b"/><stop offset="1" stop-color="#8fb748"/></linearGradient>
+ <linearGradient id="stem"><stop stop-color="#356435"/><stop offset=".45" stop-color="#9dbf5d"/><stop offset="1" stop-color="#54803a"/></linearGradient>
+ <linearGradient id="beat"><stop stop-color="#569566" stop-opacity="0"/><stop offset=".3" stop-color="#638f48"/><stop offset="1" stop-color="#438451"/></linearGradient>
+ <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".9" fill="#729875" opacity=".44"/></pattern>
+ <pattern id="strip" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#805d21" opacity=".48"/></pattern>
+ <g id="blade">
+  <path fill="url(#green)" d="M0 0C1-49 50-75 94-76Q145-78 179-94C149-56 137-15 84 1Q32 18 0 0Z"/>
+  <path fill="#193827" opacity=".2" d="M0 0C57-40 110-34 179-94C149-56 137-15 84 1Q32 18 0 0Z"/>
+  <g fill="none" stroke="#ddefa0" stroke-linecap="round">
+  <path stroke-width="1.7" d="M0 0C57-40 110-34 176-92"/>
+  <path stroke-width="1.1" d="M21-13Q22-28 35-48M40-21Q48-48 66-62M61-29Q70-49 95-69M82-36Q90-51 120-71M103-44Q115-59 141-76M125-55Q140-69 158-82M22-13Q42-5 67-4M41-22Q69-13 95-12M63-29Q94-22 118-27M84-37Q109-32 139-46M110-48Q132-48 153-64M137-64L161-76" opacity=".7"/>
+  <path d="M10-8Q13-30 26-38M30-17Q35-41 56-60M50-25Q56-45 81-67M72-34L106-69M92-41Q105-58 127-71M15-9Q28-2 39 1M31-17Q49-9 83-7M51-24Q76-17 108-19M74-34Q98-29 126-36M96-42Q126-42 145-52" opacity=".37" stroke-width=".65"/>
+  </g>
+ </g>
+</defs>
+<circle r="182" cx="341" cy="164" fill="#f4f9d9" opacity=".4"/>
+<circle r="150" cx="341" cy="164" fill="none" stroke="#709e69" stroke-dasharray="3 6" opacity=".5"/>
+<path d="M62 32h509v190H62z" fill="url(#dots)"/>
+<path d="M0 152H67l18-19 14 26 17-48 13 70 18-45 17 16h50l20-12 22 22 27-10h77l36-9 13 16 19-25 17 18h26l12-14 10 24 11-34 15 51 17-27h64" stroke="url(#beat)" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+<g stroke="#609044" stroke-width="1.7" fill="#eaf2d8"><circle cx="129" cy="181" r="4"/><circle cx="234" cy="140" r="4"/><circle cx="428" cy="134" r="4"/><circle cx="504" cy="128" r="4"/></g>
+<path d="M331 270C333 217 315 150 326 92Q327 67 313 41Q332 61 333 87C335 139 342 187 344 270Z" fill="url(#stem)" stroke="#467537"/>
+<path d="M328 123Q306 79 239 71M330 105Q356 68 409 64M328 90Q323 61 347 42" stroke="#467438" stroke-width="5" fill="none"/>
+<path d="M328 120Q306 78 239 70M330 103Q356 67 409 63" stroke="#a3bf5e" stroke-width="2.4" fill="none"/>
+<use href="#blade" transform="translate(327 77) rotate(-21) scale(.64 .58)"/>
+<use href="#blade" transform="translate(319 62) scale(-.46 .46) rotate(1)"/>
+<use href="#blade" transform="translate(369 73) rotate(16) scale(1.04 .92)"/>
+<use href="#blade" transform="translate(287 85) scale(-.95 .95) rotate(43)"/>
+<use href="#blade" transform="translate(358 80) rotate(54) scale(.62 .52)" opacity=".89"/>
+<g transform="translate(330 151) rotate(-10)">
+<rect x="-32" y="-19" width="64" height="38" rx="9" fill="#e7bb61" stroke="#ad792d"/>
+<rect x="-32" y="-19" width="64" height="38" rx="9" fill="url(#strip)"/>
+<rect x="-13" y="-17" width="26" height="34" rx="4" fill="#ffe3a1" stroke="#bf8a43"/>
+<path d="M-13 0h7l3-6 5 13 3-7h8" stroke="#7f5828" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+</g>
+</svg>
