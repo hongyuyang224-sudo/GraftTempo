@@ -299,7 +299,7 @@ def load_params(path: pathlib.Path = PARAMS_PATH) -> dict[str, Any]:
 
 
 def predict_plant(values: list[float], params: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Estimate graft healing status from leaf area growth labels and report diagnostics."""
+    """Screen for growth recovery against daily leaf area growth labels and report diagnostics."""
     if params is None:
         params = load_params()
     if len(values) not in (6, 7, 8):
@@ -380,7 +380,7 @@ def _parse_cli_values(args: argparse.Namespace) -> list[float]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="GraftTempo | Plant Graft Healing Predictor | Leaf area growth is used as an indicator of growth recovery.")
+    parser = argparse.ArgumentParser(description="GraftTempo | Screen for growth recovery after grafting using daily electrical signals. The reference is leaf area growth.")
     parser.add_argument("nums", nargs="*", help="6 to 8 daily medians of absolute potential")
     parser.add_argument("--values", type=str, default="", help="6 to 8 comma- or space-separated values")
     parser.add_argument("--params", type=str, default=str(PARAMS_PATH), help="GraftTempo JSON weights")

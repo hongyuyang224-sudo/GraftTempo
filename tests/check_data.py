@@ -1,5 +1,6 @@
 """Check released source workbooks, label joins, medians, windows and evaluation counts."""
 import csv
+from collections import Counter
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -78,7 +79,32 @@ for target in "012":
     subset = [q for q in out if q["target"] == target]
     print("target", target, "windows", len(subset), "counts", {k: sum(int(q[k]) for q in subset)
           for k in ("seven", "six_or_seven", "with_carry", "review")})
-assert sum(int(q["with_carry"]) for q in out if q["target"] == "1") == 88
-assert sum(int(q["with_carry"]) for q in out if q["target"] == "0") == 2
+# Table S1 counts correct calls before the current anomaly override.
+regular = [q for q in out if q["target"] in ("0", "1")]
+assert len(regular) == 105 and len({q["plant"] for q in regular}) == 22
+early = [q for q in regular if int(q["day"]) in (6, 7)]
+late = [q for q in regular if 8 <= int(q["day"]) <= 12]
+assert Counter(q["target"] for q in early) == {"1": 30, "0": 14}
+assert Counter(q["target"] for q in late) == {"1": 61}
+for key, counts in [("seven", (24, 13, 43)), ("six_or_seven", (28, 12, 52)),
+                    ("with_carry", (28, 12, 60))]:
+    assert (sum(q[key] == "1" for q in early if q["target"] == "1"),
+            sum(q[key] == "0" for q in early if q["target"] == "0"),
+            sum(q[key] == "1" for q in late)) == counts
+assert all(q["six_or_seven"] == q["with_carry"] for q in early)
+
+# Table 2 counts operational outcomes after the anomaly override.
+def outcome(q):
+    for key in ("review", "seven", "six_or_seven", "with_carry"):
+        if q[key] == "1":
+            return key
+    return "negative"
+
+
+assert Counter(outcome(q) for q in regular if q["target"] == "1") == {
+    "seven": 59, "negative": 3, "six_or_seven": 13, "with_carry": 8, "review": 8}
+assert Counter(outcome(q) for q in regular if q["target"] == "0") == {
+    "seven": 1, "negative": 12, "six_or_seven": 1}
+assert sum(q["target"] == "2" for q in out) == 6
 assert sum(int(q["review"]) for q in out if q["target"] == "2") == 5
 print("Source archives, 259 label links, 1214 daily medians and 528 windows verified.")

@@ -16,9 +16,14 @@ const {pathToFileURL} = require("url");
     const txt = s=>page.locator(s).innerText();
     const fit = async () => assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await fit();
-    assert.equal(await txt("h1"),"Plant Graft Healing Predictor");
-    assert.equal(await txt(".intro p"),"Assess graft healing status from daily electrical signals using machine learning.");
-    assert.equal(await txt("footer p"),"GraftTempo assesses graft healing status using leaf area growth of the growing leaves as an indicator of growth recovery during graft healing. Leaf area alone cannot confirm complete vascular reconnection.");
+    assert.equal(await txt("h1"),"Growth Recovery After Grafting");
+    assert.match(await txt(".intro p"),/leaf area growth/);
+    assert.match(await txt("footer p"),/Vascular reconnection and graft survival/);
+    assert.equal(await txt("#fields label:first-child span"),"#1");
+    const guide = await page.locator("#guide").textContent();
+    for (const fact of ["D0–D6","89.5%","91.2%","−2.5 to 17.2","8 flags (7.6%)","66 of 417","5 of 6"]) {
+      assert.ok(guide.includes(fact),fact);
+    }
     await page.screenshot({path:"build/desktop.png"});
     await page.screenshot({path:"build/desktop-full.png",fullPage:true});
     const examples = {repeat:"Retest Recommended",carry:"Retest Recommended",review:"Abnormal Signal",wait:"Likely Unhealed",growth:"Likely Healed"};
@@ -54,8 +59,21 @@ const {pathToFileURL} = require("url");
     assert.equal(report.result.n_days,7);
     assert.equal(report.result.verdict,await txt("#verdict strong"));
     assert.match(report.indicator,/Leaf area growth/);
+    assert.equal(report.assessment,await txt("h1"));
+    assert.equal(report.fit,"Full-data refit");
+    assert.equal(report.amplitude_unit,"a.u.");
+    // Changes in the imported series are .10, .15, .05, .20, .15 and .05.
+    assert.ok(Math.abs(report.recent_change_share_U - 2/7)<1e-12);
+    assert.ok(report.result.diagnostics.R7 < report.recent_change_share_U);
     await page.click("#diagnostics summary");
     assert.match(await txt("#metrics"),/BOCPD/);
+    assert.match(await txt("#metrics"),/28.6%/);
+    await page.click('[data-days="6"]');
+    await page.click(".primary");
+    const [early] = await Promise.all([page.waitForEvent("download"),page.click("#export")]);
+    const six = JSON.parse(fs.readFileSync(await early.path()));
+    assert.equal(six.recent_change_share_U,null);
+    assert.equal(six.result.diagnostics,null);
     await page.reload();
     await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
     for (const width of [1024,801,768,390,320]) {

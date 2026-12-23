@@ -8,13 +8,13 @@ const examples = {
   wait: [0.445281,0.480609,0.5865025,0.58684,0.55914,0.559577,0.583037,0.5867515]
 };
 const notes = {
-  healed_7d: ["The seven-day signal suggests recovery. Check for leaf area growth.", "ok", "check"],
+  healed_7d: ["The seven-day pattern suggests leaf area growth. Check the graft separately.", "ok", "check"],
   retest_6d: ["Only the six-day ensemble suggests recovery. Measure leaf area again.", "retest", "repeat"],
   retest_carry1: ["The previous window showed signs of recovery. Repeat the measurement today.", "retest", "repeat"],
-  anomaly_alert: ["Inspect the graft and sensor contact before assessing healing.", "alert", "alert"],
-  not_ready: ["The signal shows no clear sign of recovery yet. Continue daily measurements.", "wait", "clock"],
-  early_wait: ["Collect a seventh reading for a healing assessment and anomaly detection.", "wait", "clock"],
-  early_retest: ["Recheck leaf area. A healing assessment requires a seventh reading.", "retest", "repeat"]
+  anomaly_alert: ["Check the seedling, patch contact and recording before interpreting growth.", "alert", "alert"],
+  not_ready: ["The screen found no clear sign of leaf area growth. Continue daily monitoring.", "wait", "clock"],
+  early_wait: ["Collect a seventh reading for a full growth and anomaly screen.", "wait", "clock"],
+  early_retest: ["Recheck leaf area. A full screen requires a seventh reading.", "retest", "repeat"]
 };
 const outcomeScale = [
   ["Likely Healed", "ok"],
@@ -64,7 +64,7 @@ function showFields(values) {
   $("fields").replaceChildren();
   values.forEach((value,i) => {
     const label = document.createElement("label");
-    label.innerHTML = "<span>Day " + (i+1) + '</span><input autocomplete="off" inputmode="decimal" placeholder="0.000">';
+    label.innerHTML = "<span>#" + (i+1) + '</span><input autocomplete="off" inputmode="decimal" placeholder="0.000">';
     const input = label.lastChild;
     input.value = value;
     input.addEventListener("input", empty);
@@ -105,7 +105,7 @@ function chart() {
   v.forEach((val,i)=>{
     const x=px(i), y=py(val), last=i===v.length-1;
     if(last) svg+='<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="#b9e5b0" opacity=".6"/>';
-    svg+='<circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+(last?"#16744c":"white")+'" stroke="#127251" stroke-width="2.2"><title>Day '+(i+1)+' · '+val+'</title></circle><text x="'+x+'" y="'+(height-4)+'" text-anchor="middle">'+(width<400?"D":"Day ")+(i+1)+'</text>';
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+(last?"#16744c":"white")+'" stroke="#127251" stroke-width="2.2"><title>Reading '+(i+1)+' · '+val+'</title></circle><text x="'+x+'" y="'+(height-4)+'" text-anchor="middle">#'+(i+1)+'</text>';
   });
   const lastVal = v[v.length-1], prevVal = v[v.length-2];
   const lastPy = py(lastVal);
@@ -119,10 +119,17 @@ function run() {
   try {
     const values = fields().map(i => number(i.value));
     const result = predictPlant(values, WEIGHTS);
+    // The unregularized share U describes this window. The classifier uses R and F.
+    const changes = _diff(values.slice(-7)).map(Math.abs);
+    const total = changes.reduce((sum, x) => sum + x, 0);
+    const share = result.diagnostics && total > 0 ? (changes[4] + changes[5]) / total : null;
     report = {
       model: WEIGHTS.model_name,
-      assessment: "Plant Graft Healing Predictor",
-      indicator: "Leaf area growth of the growing leaves is used as an indicator of growth recovery during graft healing. It cannot confirm complete vascular reconnection on its own.",
+      assessment: "Growth Recovery After Grafting",
+      indicator: "Leaf area growth is the reference for growth recovery. The screen cannot confirm vascular reconnection or graft survival.",
+      fit: "Full-data refit",
+      amplitude_unit: "a.u.",
+      recent_change_share_U: share,
       version: WEIGHTS.version,
       example,
       values,
@@ -140,29 +147,31 @@ function run() {
       $("scale").innerHTML = outcomeScale.map(([lbl,tone]) => '<span class="'+tone+(lbl===r.verdict?" on":"")+'">'+lbl+'</span>').join("");
       $("scale").hidden = false;
     }
-    $("range").textContent = values.length+" consecutive days";
+    $("range").textContent = values.length+" days";
     chart();
     const score = (key,value,style,cardTone,sub) => '<div class="'+cardTone+'"><span>'+key+'</span><b class="'+style+'">'+value+'</b><small>'+sub+'</small></div>';
     const healSub = !d ? "Needs 7 days" : r.score_7d >= 0 ? "Triggered" : "Below threshold";
     const healTone = d && r.score_7d >= 0 ? "ok" : "";
     const retSub = r.score_6d >= 0 ? "Triggered" : "Below threshold";
     const retTone = r.score_6d >= 0 ? "ok" : "";
-    const anomSub = !d ? "Needs 7 days" : r.anomaly_flag ? "Inspect plant" : "No anomaly";
+    const anomSub = !d ? "Needs 7 days" : r.anomaly_flag ? "Inspect plant" : "Below threshold";
     const anomTone = !d ? "" : r.anomaly_flag ? "alert" : "ok";
     $("scores").innerHTML =
-      score("Healing score",fmt(r.score_7d),d && r.score_7d>=0?"on":"",healTone,healSub) +
+      score("Growth score",fmt(r.score_7d),d && r.score_7d>=0?"on":"",healTone,healSub) +
       score("Retest score",fmt(r.score_6d),r.score_6d>=0?"on":"",retTone,retSub) +
-      score("Anomaly detection",!d?"N/A":r.anomaly_flag?"Abnormal":"Clear",!d?"":r.anomaly_flag?"review":"on",anomTone,anomSub);
+      score("Anomaly detection",!d?"N/A":r.anomaly_flag?"Abnormal":"Unflagged",!d?"":r.anomaly_flag?"review":"on",anomTone,anomSub);
     $("diagnostics").hidden = $("export").disabled = false;
     const line = (a,b) => '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
-    $("metrics").innerHTML = '<p>The healing score uses seven days and the retest score uses six. Scores trigger at zero or above. They are not probabilities.</p>' +
+    $("metrics").innerHTML = '<p>The growth score uses seven days and the retest score uses six. A nonnegative score triggers the branch. Scores have no probability calibration.</p>' +
       (d ? line("Previous window",!r.prev_window?"Needs 8 days":r.prev_window.anomaly_flag?"Abnormal Signal":r.prev_window.raw?"Triggered":"No trigger") +
       line("Carryover",r.anomaly_flag?"Anomaly takes priority":r.carry_used?"Used once":"Unused") +
-      line("Stabilized recent change ratio",d.R7.toFixed(4)) +
+      line("Recent change share (U)",share === null ? "N/A" : (100 * share).toFixed(1) + "%") +
+      line("Stabilized ratio (R)",d.R7.toFixed(4)) +
+      line("Early variation (F)",d.early_spread.toFixed(4)) +
       line("Consecutive declines",d.consec_drop) +
-      line("Recent change point (BOCPD)",(100*d.bocpd_pcp2).toFixed(1)+"%") +
+      line("BOCPD · P(run length ≤ 2)",(100*d.bocpd_pcp2).toFixed(1)+"%") +
       line("Segmented trend",d.hinge_kind.replaceAll("_"," ")) +
-      '<p>The change-point estimate describes shifts in the signal. It does not measure the probability of recovery.</p>' :
+      '<p>U is the share of total absolute day-to-day change in the last two steps. The seven-day classifier uses R and F. The BOCPD readout and segmented trend describe the signal only. The study’s BOCPD comparison used a separate classifier.</p>' :
       '<p>Six days support an early screen only. This result cannot carry forward.</p>');
     return true;
   } catch(err) { empty(); $("error").textContent = err.message; return false; }
@@ -208,7 +217,7 @@ $("apply").onclick = () => {
   try { load(readSeries($("bulk").value)); $("importer").close(); }
   catch(err) { $("badimport").textContent = err.message; }
 };
-$("sample").href = "data:text/csv;charset=utf-8,"+encodeURIComponent("day,median\n"+examples.growth.map((v,i)=>i+1+","+v).join("\n"));
+$("sample").href = "data:text/csv;charset=utf-8,"+encodeURIComponent("day,median\n"+examples.growth.map((v,i)=>i+","+v).join("\n"));
 $("export").onclick = () => {
   if(!report) return;
   const a=document.createElement("a");
