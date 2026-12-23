@@ -3,128 +3,292 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Estimate graft healing from daily electrical signals using leaf area growth as a proxy for recovery. Runs locally in your browser.">
+<meta name="description" content="Assess graft healing status from daily electrical signals, using leaf area growth as an indicator of growth recovery. Runs locally in your browser.">
 <title>GraftTempo · Plant Graft Healing Predictor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23105541'/%3E%3Cpath d='M10 31Q11 7 31 9Q31 29 13 27L25 15Z' fill='%23d1ed97'/%3E%3C/svg%3E">
-<style>:root{--ink:#132f28;--green:#116448;--muted:#586e66;--line:#dce6df;--accent:#ccef98}
+<style>:root{
+  --ink:#132f28;--green:#116448;--green-dark:#0d4d37;--muted:#566c63;--line:#d9e4dc;--surface:#ffffff;
+  --accent:#ccef98;--soft:#f1f6f1;
+  --ok-bg:#e9f6ec;--ok-ink:#0f5a3e;--ok-icon:#c8ebcf;--ok-bar:#1f8a5b;
+  --wait-bg:#eef2f5;--wait-ink:#3d5466;--wait-icon:#d8e3ec;--wait-bar:#6b8296;
+  --retest-bg:#fdf4e1;--retest-ink:#7a4a0e;--retest-icon:#fbe1a6;--retest-bar:#d39a2c;
+  --alert-bg:#fdecea;--alert-ink:#8f2a1f;--alert-icon:#f8cfc8;--alert-bar:#d0503d;
+  --r-panel:20px;--r-card:16px;--r-ctrl:10px;
+  --shadow-panel:0 1px 2px #16392b0d,0 12px 32px -12px #16392b26;
+  --shadow-card:0 1px 2px #16392b08,0 6px 18px -10px #16392b18;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f6f8f5;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#f6f8f5 0%,#f2f6f1 100%);min-height:100vh;color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--green);text-underline-offset:3px}
 button,select,summary{cursor:pointer}
 button{background:none;padding:0;border:0}
-button:disabled{opacity:.45;cursor:default}
-a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #70af84;outline-offset:2px}
-.wrap{width:min(1110px,92%);margin:auto}
-header{background:white;border-bottom:1px solid var(--line)}
-nav,.brand,.links,.row,.text,.primary,.privacy,.links a,footer,.eyebrow,.flag{display:flex;align-items:center}
-nav,.row,footer{justify-content:space-between}
-nav{height:72px}
+button:disabled{opacity:.45;cursor:default;pointer-events:none}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #61a785;outline-offset:2px}
+.wrap{width:min(1120px,92%);margin:auto}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:#ffffffd9;-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+nav,.brand,.links,.row,.title,.text,.ghost,.secondary,.primary,.privacy,.links a,.pill,.eyebrow,.flag,.facts,.facts li,.foot-top,.foot-links,.foot-meta,.win-num{display:flex;align-items:center}
+nav,.row,.foot-top,.foot-meta{justify-content:space-between}
+nav{height:70px}
 nav a{color:var(--ink);text-decoration:none;font-weight:550}
-.brand{font-size:23px;font-weight:700;gap:10px;letter-spacing:-1px}
-.brand svg{height:38px;width:38px}
-.links{gap:32px;font-size:14px}
-.links a,.text,.privacy{gap:6px}
-.links a:hover,.text:hover{text-decoration:underline;text-underline-offset:4px}
-.ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.brand{font-size:22px;font-weight:700;gap:10px;letter-spacing:-.8px}
+.brand svg{height:36px;width:36px;flex-shrink:0}
+.brand.small{font-size:18px;gap:8px;text-decoration:none;color:var(--ink)}
+.brand.small svg{height:28px;width:28px}
+.links{gap:28px;font-size:14px}
+.links a,.text,.ghost,.secondary,.privacy,.pill{gap:6px}
+.links a:hover,.text:hover,.foot-links a:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.ico{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;flex-shrink:0}
 .external{transform:rotate(-45deg)}
-.hero{background:linear-gradient(110deg,#eff6ea 10%,#e3f0dc 60%,#daedd1);overflow:hidden;border-bottom:1px solid #d7e5d3}
-.hero .wrap{position:relative;padding:39px 0 75px}
-.intro{position:relative;z-index:1;max-width:58%}
+
+/* Hero */
+.hero{
+  background:
+    radial-gradient(620px 300px at 14% 0%,#ffffffb8,transparent 72%),
+    radial-gradient(520px 260px at 86% 12%,#f4fae280,transparent 70%),
+    radial-gradient(#5e876620 1px,transparent 1px),
+    linear-gradient(112deg,#eef6e9 8%,#e2f0db 58%,#d8ecd0);
+  background-size:auto,auto,22px 22px,auto;
+  overflow:hidden;border-bottom:1px solid #d2e2cf
+}
+.hero .wrap{position:relative;padding:42px 0 82px}
+.intro{position:relative;z-index:1;max-width:60%}
 .eyebrow{text-transform:uppercase;color:var(--green);font-size:11px;letter-spacing:1.8px;font-weight:700;gap:8px}
 .eyebrow i{width:24px;border-top:2px solid}
-h1,h2,h3,p{margin:0}
-h1{font:normal clamp(34px,3.7vw,49px)/1.12 Georgia,serif;letter-spacing:-1.9px;margin:9px 0 12px;color:#123f32}
-.intro p{text-wrap:balance;font-size:17px;color:#3f5c50;max-width:545px;line-height:1.55}
-.botany{position:absolute;height:100%;width:57%;right:-8%;top:0}
-.work{display:grid;grid-template-columns:42fr 58fr;gap:22px;position:relative;margin-top:-39px}
-.panel,dialog{background:white;border:1px solid var(--line);box-shadow:0 4px 14px #16392b06;border-radius:18px;padding:26px 29px;min-width:0}
-h2{font-size:22px;letter-spacing:-.65px;line-height:1.4;font-weight:650}
+h1,h2,h3,h4,p,dl,dd{margin:0}
+h1{font:normal clamp(34px,3.8vw,50px)/1.1 Georgia,serif;letter-spacing:-1.7px;margin:10px 0 13px;color:#113d30}
+.intro p{text-wrap:balance;font-size:17px;color:#3b584c;max-width:540px;line-height:1.55}
+.facts{list-style:none;margin:20px 0 0;padding:0;gap:8px;flex-wrap:wrap}
+.facts li{background:#ffffffb8;border:1px solid #c9dccb;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:550;color:#274c3e;gap:6px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.facts .ico{width:14px;height:14px;color:var(--green)}
+.botany{position:absolute;height:100%;width:57%;right:-8%;top:0;pointer-events:none}
+
+/* Work panels */
+.work{display:grid;grid-template-columns:42fr 58fr;gap:24px;position:relative;margin-top:-44px}
+.panel,dialog{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-panel);border-radius:var(--r-panel);padding:26px 28px;min-width:0}
+.title{gap:10px;min-width:0}
+.step{width:26px;height:26px;border-radius:50%;background:#e6f2e8;color:var(--green);font-size:12px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+h2{font-size:21px;letter-spacing:-.55px;line-height:1.3;font-weight:650}
 h3{font-size:15px;font-weight:650}
-.hint{font-size:14px;color:var(--muted);line-height:1.55;margin:9px 0 18px}
-.text,.tools select{color:var(--green);font-size:13px;font-weight:600}
-.tabs{display:flex;padding:4px;background:#f0f4ef;border-radius:11px;gap:4px;margin-bottom:18px}
-.tabs button{flex:1;padding:7px 0;border-radius:8px;font-size:14px;font-weight:600;color:#52645c}
-.tabs button[aria-pressed=true]{background:#195940;color:white;box-shadow:0 1px 4px #25453220}
-#fields{display:grid;grid-template-columns:1fr 1fr;gap:11px 14px}
-#fields label{min-width:0;display:flex;align-items:center;background:#fcfdfc;border:1px solid #d6e1d9;border-radius:9px;overflow:hidden}
-#fields label:focus-within{outline:2px solid #61a785}
-#fields span{flex-shrink:0;font-size:12px;color:var(--muted);padding:0 10px;border-right:1px solid var(--line)}
-#fields input{width:100%;min-width:0;background:none;border:none;outline:none;padding:11px 10px;font-size:14px;font-variant-numeric:tabular-nums}
-.tools{margin:18px 0;gap:8px;flex-wrap:wrap}
-.tools select{padding:6px 4px;background:white;border:1px solid var(--line);border-radius:7px;width:135px;max-width:46%}
-.primary{gap:10px;width:100%;background:#12563e;color:white;justify-content:center;font-weight:600;padding:13px 16px;border-radius:10px}
-.primary:hover{background:#083e2c}
+.hint{font-size:14px;color:var(--muted);line-height:1.55;margin:10px 0 18px;text-wrap:pretty}
+.text{color:var(--green);font-size:13px;font-weight:600}
+.ghost,.tools select{color:var(--green);font-size:13px;font-weight:600;border:1px solid var(--line);background:#fbfdfb;border-radius:8px;padding:7px 11px;transition:background .15s,border-color .15s}
+.ghost:hover,.tools select:hover{background:#f0f6f1;border-color:#bfd2c4}
+.tabs{display:flex;padding:4px;background:#eff4ee;border:1px solid #e3ebe2;border-radius:12px;gap:4px;margin-bottom:18px}
+.tabs button{flex:1;padding:8px 0;border-radius:9px;font-size:14px;font-weight:600;color:#50645b;transition:background .18s,color .18s,box-shadow .18s}
+.tabs button:hover:not([aria-pressed=true]){color:var(--ink);background:#ffffff88}
+.tabs button[aria-pressed=true]{background:#175940;color:white;box-shadow:0 2px 6px #17594030}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:11px 13px}
+#fields label{min-width:0;display:flex;align-items:center;background:#fcfdfc;border:1px solid #d4e0d7;border-radius:var(--r-ctrl);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+#fields label:hover{border-color:#adc5b4}
+#fields label:focus-within{border-color:#4b9470;box-shadow:0 0 0 3px #61a78533}
+#fields span{flex-shrink:0;font-size:12px;font-weight:600;color:#4f665c;background:#f3f7f3;padding:12px 10px;border-right:1px solid var(--line)}
+#fields input{width:100%;min-width:0;background:none;border:none;outline:none;padding:12px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.tools{margin:18px 0;gap:10px;flex-wrap:wrap}
+.tools select{min-width:142px;max-width:48%;padding-right:8px}
+.primary{gap:10px;width:100%;background:linear-gradient(180deg,#16654a 0%,#0f4f39 100%);color:white;justify-content:center;font-weight:600;padding:13px 16px;border-radius:11px;box-shadow:0 4px 12px -4px #104d3766;transition:transform .16s,box-shadow .16s,filter .16s}
+.primary:hover{transform:translateY(-1px);box-shadow:0 8px 18px -6px #104d3780;filter:brightness(1.04)}
+.primary:active{transform:translateY(0)}
 .privacy{font-size:12px;color:var(--muted);justify-content:center;margin-top:14px}
-.privacy svg{width:15px;height:15px}
+.privacy svg{width:15px;height:15px;color:var(--green)}
+
+/* Verdict card */
 .results>.row:first-child{gap:10px;flex-wrap:wrap}
-.badge{color:#53685d;font-size:12px;background:#f0f4ee;padding:4px 10px;border-radius:100px}
-.flag{background:#eaf6e9;margin:17px 0 20px;padding:15px 17px;gap:14px;border-radius:12px;color:#14563f}
-.flag .ico{box-sizing:content-box;background:#ccedc5;padding:9px;border-radius:50%;flex-shrink:0;width:23px;height:23px}
-.flag strong{display:block;font-size:18px;letter-spacing:-.3px;font-weight:650}
-.flag p{font-size:13px;margin-top:2px}
-.flag.warn{color:#774313;background:#fdf3de}
-.warn .ico{background:#fce2a9}
-.flag.off{color:#42586b;background:#eff4f8}
-.off .ico{background:#d9e6ef}
-#range,.scores span,#metrics,.under,footer{font-size:13px;color:var(--muted)}
-#chart{height:183px;margin:8px 0 14px;position:relative}
+.badge{color:#4d6459;font-size:12px;font-weight:550;background:#f0f5ef;border:1px solid #e1eae1;padding:4px 11px;border-radius:999px}
+@keyframes flagIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.flag{position:relative;margin:18px 0 12px;padding:16px 18px 16px 21px;gap:14px;border-radius:14px;overflow:hidden;border:1px solid #cde8d3;background:var(--ok-bg);color:var(--ok-ink);animation:flagIn .25s ease-out}
+.flag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok-bar)}
+.flag .ico{box-sizing:content-box;background:var(--ok-icon);padding:10px;border-radius:50%;flex-shrink:0;width:22px;height:22px}
+.flag .kicker{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;opacity:.78;margin-bottom:2px}
+.flag strong{display:block;font-size:20px;letter-spacing:-.35px;font-weight:700;line-height:1.25}
+.flag p{font-size:13.5px;margin-top:3px;line-height:1.45;text-wrap:pretty}
+.flag.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:#cde8d3}
+.flag.ok::before{background:var(--ok-bar)}
+.flag.ok .ico{background:var(--ok-icon)}
+.flag.wait{background:var(--wait-bg);color:var(--wait-ink);border-color:#d4dfe8}
+.flag.wait::before{background:var(--wait-bar)}
+.flag.wait .ico{background:var(--wait-icon)}
+.flag.retest{background:var(--retest-bg);color:var(--retest-ink);border-color:#f2dfae}
+.flag.retest::before{background:var(--retest-bar)}
+.flag.retest .ico{background:var(--retest-icon)}
+.flag.alert{background:var(--alert-bg);color:var(--alert-ink);border-color:#f2cac3}
+.flag.alert::before{background:var(--alert-bar)}
+.flag.alert .ico{background:var(--alert-icon)}
+
+/* Outcome scale */
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 18px}
+.scale span{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 6px;border-radius:8px;border:1px solid var(--line);background:#f8faf8;color:#62766d;font-size:11.5px;font-weight:600;line-height:1.2;text-align:center}
+.scale span::before{content:"";width:7px;height:7px;border-radius:50%;flex-shrink:0;background:currentColor}
+.scale span.ok::before{background:var(--ok-bar)}
+.scale span.wait::before{background:var(--wait-bar)}
+.scale span.retest::before{background:var(--retest-bar)}
+.scale span.alert::before{background:var(--alert-bar)}
+.scale span.on{color:white;border-color:transparent;box-shadow:0 2px 6px #16392b22}
+.scale span.on::before{background:#ffffffd9}
+.scale span.ok.on{background:var(--ok-bar)}
+.scale span.wait.on{background:var(--wait-bar)}
+.scale span.retest.on{background:var(--retest-bar)}
+.scale span.alert.on{background:var(--alert-bar)}
+.scale[hidden]{display:none}
+
+/* Chart */
+.charthead{margin-top:4px}
+#range,.under,footer{font-size:13px;color:var(--muted)}
+#chart{height:200px;margin:8px 0 16px;position:relative}
 #chart svg{width:100%;height:100%;overflow:visible}
 #chart text{font-size:11px;fill:#5b7267}
+#chart text.band-lbl{font-size:10.5px;fill:#4d7a60;font-weight:600}
+#chart text.val-lbl{font-size:11.5px;fill:#0f5a3e;font-weight:700;paint-order:stroke;stroke:#f7fbf7;stroke-width:3.5px;stroke-linejoin:round}
 #chart circle:focus,#chart circle:hover{stroke-width:4}
-#chart:empty{display:grid;place-items:center;color:var(--muted);background:#f7f9f6;border-radius:10px;font-size:14px}
+#chart:empty{display:grid;place-items:center;color:var(--muted);background:#f6f9f6;border:1px dashed #d2dfd5;border-radius:12px;font-size:14px;padding:16px;text-align:center}
 #chart:empty:before{content:"Run a prediction to see the signal trajectory."}
-.scores{display:flex;padding:16px 0;border-block:1px solid var(--line)}
-.scores div{flex:1;min-width:0}
-.scores div+div{border-left:1px solid var(--line);padding-left:5%}
-.scores b{display:block;font-size:20px;letter-spacing:-.4px;font-variant-numeric:tabular-nums;font-weight:600}
-.scores b.on{color:var(--green)}
-.scores b.review{color:#965500}
+
+/* Score cards */
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.scores div{background:#f6f9f6;border:1px solid #e3ebe4;border-radius:12px;padding:12px 14px;min-width:0}
+.scores div.ok{background:var(--ok-bg);border-color:#cde8d3}
+.scores div.alert{background:var(--alert-bg);border-color:#f4cbc4}
+.scores span{display:block;font-size:12px;color:#51685e;font-weight:550;line-height:1.3}
+.scores b{display:block;font-size:21px;letter-spacing:-.45px;font-variant-numeric:tabular-nums;font-weight:700;margin:3px 0 2px;line-height:1.2}
+.scores b.on{color:var(--ok-ink)}
+.scores b.review{color:var(--alert-ink)}
+.scores small{display:block;font-size:11.5px;color:#5e7369;font-weight:500}
+.scores div.ok small{color:#216c4d}
+.scores div.alert small{color:#a13527}
 .scores:empty{display:none}
+
+/* Diagnostics */
 summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:600;gap:8px}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";font-size:20px;font-weight:400}
+summary:after{content:"+";font-size:20px;font-weight:400;line-height:1;color:var(--green)}
 details[open] summary:after{content:"−"}
-#diagnostics{padding-top:11px}
-#diagnostics summary{color:var(--green);font-size:13px}
-#metrics p{margin-top:10px}
-#metrics .row{margin:6px 0;border-bottom:1px dotted var(--line)}
-.under{gap:14px;padding:17px 4px;flex-wrap:wrap}
-#guide{margin:33px 0 50px;scroll-margin:24px}
-#guide h2{margin-bottom:14px}
-#guide details{padding:15px 0;border-top:1px solid var(--line)}
-#guide p{color:#486257;font-size:15px;max-width:86ch;margin:10px 0}
-footer{border-top:1px solid var(--line);padding:18px 0 30px}
-[role=alert]:not(:empty){color:#a52f1e;font-size:14px;margin:12px 0}
-dialog{max-width:min(92%,490px);color:var(--ink)}
-dialog::backdrop{background:#102b2390}
-textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #bccfc0;resize:vertical}
-input[type=file]{font-size:14px;max-width:100%;margin:12px 0 16px}
+#diagnostics{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#diagnostics summary{color:var(--green);font-size:13.5px}
+#metrics{font-size:13px;color:var(--muted)}
+#metrics p{margin-top:10px;text-wrap:pretty}
+#metrics .row{padding:7px 0;border-bottom:1px dotted #d3dfd6;gap:12px}
+#metrics .row b{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+
+/* Under row */
+.under{gap:14px;padding:18px 2px 10px;flex-wrap:wrap}
+.pill{background:#ffffff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:550;color:#4a6056}
+.pill .ico{width:14px;height:14px;color:var(--green)}
+.secondary{border:1px solid #c6d8cb;background:#ffffff;color:var(--green);font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;transition:background .15s,border-color .15s}
+.secondary:hover{background:#f0f6f1;border-color:#9fc0aa}
+
+/* Guide section */
+#guide{margin:46px 0 60px;scroll-margin-top:90px}
+.guide-head{margin-bottom:26px}
+#guide h2{font:normal clamp(28px,2.8vw,34px)/1.15 Georgia,serif;letter-spacing:-.9px;color:#113d30;margin-top:8px}
+#guide h3{font-size:18px;letter-spacing:-.35px;color:#154033;margin-bottom:14px}
+#outcomes{scroll-margin-top:90px;margin-bottom:34px}
+.outcome-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.outcome{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--line);border-radius:var(--r-card);padding:18px;box-shadow:var(--shadow-card);min-width:0}
+.outcome.ok{border-top-color:var(--ok-bar)}
+.outcome.wait{border-top-color:var(--wait-bar)}
+.outcome.retest{border-top-color:var(--retest-bar)}
+.outcome.alert{border-top-color:var(--alert-bar)}
+.outcome h4{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:700;letter-spacing:-.2px;margin-bottom:12px}
+.outcome h4 i{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.outcome.ok h4{color:var(--ok-ink)} .outcome.ok h4 i{background:var(--ok-bar)}
+.outcome.wait h4{color:var(--wait-ink)} .outcome.wait h4 i{background:var(--wait-bar)}
+.outcome.retest h4{color:var(--retest-ink)} .outcome.retest h4 i{background:var(--retest-bar)}
+.outcome.alert h4{color:var(--alert-ink)} .outcome.alert h4 i{background:var(--alert-bar)}
+.outcome dt{font-size:11px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;color:#6a7e75;margin-top:9px}
+.outcome dt:first-child{margin-top:0}
+.outcome dd{font-size:13.5px;color:#405a4f;line-height:1.5;margin-top:2px;text-wrap:pretty}
+
+.windows{margin-bottom:34px}
+.window-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.win-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px;box-shadow:var(--shadow-card)}
+.win-num{gap:7px;align-items:baseline;margin-bottom:6px}
+.win-num b{font:normal 32px/1 Georgia,serif;color:var(--green)}
+.win-num span{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.win-card p{font-size:13.5px;color:#405a4f;line-height:1.55;text-wrap:pretty}
+
+.stats-wrap{margin-bottom:34px}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 18px;box-shadow:var(--shadow-card)}
+.stat.accent{background:linear-gradient(135deg,#eaf5ec 0%,#f5faf0 100%);border-color:#c6decb}
+.stat b{display:block;font:normal 30px/1.1 Georgia,serif;color:#113d30;font-variant-numeric:tabular-nums}
+.stat.accent b{color:var(--ok-ink)}
+.stat span{display:block;font-size:12.5px;color:#4f665c;margin-top:6px;line-height:1.4}
+
+.section-note{font-size:13px;color:var(--muted);margin-top:11px;line-height:1.55;max-width:92ch;text-wrap:pretty}
+
+.accordion{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:4px 24px}
+.accordion details{padding:16px 0;border-top:1px solid var(--line)}
+.accordion details:first-child{border-top:0}
+.accordion summary{font-size:15.5px;color:var(--ink)}
+.accordion p{color:#455f54;font-size:14.5px;max-width:86ch;margin:10px 0;line-height:1.6;text-wrap:pretty}
+
+/* Footer */
+footer{border-top:1px solid var(--line);padding:26px 0 36px;display:block}
+.foot-top{gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.foot-links{gap:20px;flex-wrap:wrap;font-size:13.5px}
+.foot-links a{color:var(--green);text-decoration:none;font-weight:600}
+footer p{line-height:1.6;max-width:78ch;color:#4b6358;font-size:13.5px;text-wrap:pretty}
+.foot-meta{gap:12px 20px;flex-wrap:wrap;justify-content:flex-start;margin-top:14px;padding-top:14px;border-top:1px solid #e4ece6;font-size:12.5px;color:#62776e}
+
+/* Alerts & dialog */
+[role=alert]:not(:empty){color:#a52f1e;font-size:13.5px;margin:12px 0;font-weight:550}
+dialog{max-width:min(92%,500px);color:var(--ink);padding:28px;border-radius:20px}
+dialog::backdrop{background:#0f2a2299;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #bccfc0;resize:vertical;transition:border-color .15s,box-shadow .15s}
+textarea:focus{outline:none;border-color:#4b9470;box-shadow:0 0 0 3px #61a78533}
+input[type=file]{font-size:13.5px;max-width:100%;margin:14px 0 16px;color:var(--muted)}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;color:var(--green);background:#f4f8f4;border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin-right:10px;cursor:pointer;transition:background .15s,border-color .15s}
+input[type=file]::file-selector-button:hover{background:#e7f2ea;border-color:#b2cbb9}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{animation:none!important;transition:none!important}
+}
+
 @media(max-width:1030px){
-.panel{padding:21px 19px}.work{grid-template-columns:45fr 55fr;gap:15px}
-#fields{gap:10px 8px}#fields span{padding:0 6px}#fields input{padding-inline:7px}
+  .panel{padding:22px 20px}.work{grid-template-columns:45fr 55fr;gap:16px}
+  #fields{gap:10px 8px}#fields span{padding:11px 7px}#fields input{padding:11px 7px}
+  .scale span{font-size:10.5px;padding:5px 4px}
 }
 @media(max-width:800px){
-.wrap{width:min(93%,620px)}.work{grid-template-columns:1fr;margin-top:-25px}
-nav{height:62px}.links{gap:15px;font-size:13px}.brand{font-size:20px;gap:6px}.brand svg{width:32px;height:32px}
-.intro{max-width:80%}.intro p{font-size:15px;max-width:82%}
-.hero .wrap{padding:28px 0 52px}.botany{width:60%;right:-23%}
-h1{font-size:clamp(30px,5vw,37px);letter-spacing:-1.6px}
-#fields input{font-size:16px}
-.results{scroll-margin-top:12px}
+  .wrap{width:min(93%,640px)}.work{grid-template-columns:1fr;margin-top:-28px}
+  nav{height:62px}.links{gap:16px;font-size:13px}.brand{font-size:20px;gap:7px}.brand svg{width:32px;height:32px}
+  .intro{max-width:84%}.intro p{font-size:15.5px;max-width:88%}
+  .hero .wrap{padding:30px 0 56px}.botany{width:60%;right:-23%}
+  h1{font-size:clamp(30px,5vw,38px);letter-spacing:-1.4px}
+  #fields input{font-size:16px}
+  .results{scroll-margin-top:80px}
+  .outcome-grid,.stat-strip{grid-template-columns:repeat(2,1fr)}
+  .window-grid{grid-template-columns:1fr}
 }
 @media(max-width:530px){
-.wrap{width:92%}.links{gap:10px;font-size:12px}.links .ico{width:13px}
-.intro{max-width:100%}.intro p{max-width:99%;font-size:14px}.hero .wrap{padding:24px 0 44px}
-.eyebrow{font-size:10px}.botany{width:133px;height:55px;right:-19px;top:-3px;opacity:.88;mask-image:linear-gradient(#000 60%,transparent)}
-h1{margin-bottom:9px;font-size:clamp(28px,7vw,33px);text-wrap:balance}.panel{padding:19px 16px;border-radius:15px}
-h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
-.flag{padding:13px;gap:10px}.flag .ico{padding:6px;width:19px;height:19px}.flag strong{font-size:16px}
-.scores span,#range{font-size:11px}.scores span{display:block;min-height:33px}.results h2{font-size:17px}.badge{font-size:11px}.scores b{font-size:17px}.scores div+div{padding-left:4%}
-.tools select,.tools .text{font-size:12px}#chart{height:165px}
-.under{font-size:12px}.brand{font-size:18px}.brand svg{width:28px}
+  .wrap{width:92%}.links{gap:12px;font-size:12.5px}.links .opt{display:none}.links .ico{width:14px}
+  .intro{max-width:100%}.intro p{max-width:99%;font-size:14.5px}.hero .wrap{padding:24px 0 46px}
+  .eyebrow{font-size:10px}.botany{width:133px;height:55px;right:-19px;top:-3px;opacity:.88;mask-image:linear-gradient(#000 60%,transparent)}
+  .facts{margin-top:14px;gap:6px}.facts li{font-size:11.5px;padding:4px 9px}
+  h1{margin-bottom:9px;font-size:clamp(27px,7vw,33px);text-wrap:balance}
+  .panel{padding:19px 16px;border-radius:16px}
+  .step{width:23px;height:23px;font-size:11px}
+  h2{font-size:19px}#fields span{font-size:11px;padding:10px 7px}#fields input{font-size:14px;padding:10px 8px}
+  .flag{padding:13px 14px 13px 15px;gap:11px}.flag .ico{padding:7px;width:18px;height:18px}.flag strong{font-size:17px}.flag p{font-size:12.5px}
+  .scale{grid-template-columns:repeat(2,1fr);gap:6px}.scale span{font-size:11.5px;padding:6px 5px}
+  .scores{grid-template-columns:1fr;gap:8px}
+  .scores div{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lbl val" "sub val";align-items:center;padding:10px 13px;gap:1px 10px}
+  .scores span{grid-area:lbl;font-size:12px}.scores small{grid-area:sub;font-size:11px}.scores b{grid-area:val;font-size:18px;margin:0;text-align:right}
+  .results h2{font-size:17px}.badge{font-size:11px}
+  .tools select,.ghost{font-size:12px;padding:6px 9px}#chart{height:165px}
+  .outcome-grid{grid-template-columns:1fr}.stat-strip{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat{padding:14px}.stat b{font-size:25px}.accordion{padding:2px 16px}
+  .under{font-size:12px}.brand{font-size:18px}.brand svg{width:28px;height:28px}
 }
-@media(max-width:365px){.botany{width:124px;height:53px;right:-21px}h1{font-size:29px}}
+@media(max-width:365px){
+  .botany{width:120px;height:50px;right:-21px}
+  h1{font-size:27px}
+  .tools select,.ghost{width:100%;max-width:100%;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -135,14 +299,23 @@ h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
 <symbol id="download" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 4v11M7 10l5 5 5-5"/></symbol>
 <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 3v5h5M4 13a8 8 0 0 0 14.6 4.5L20 16M20 21v-5h-5"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></symbol>
 </defs></svg>
 <header><nav class="wrap"><a class="brand" href="#"><svg aria-hidden="true"><use href="#leaf"/></svg>GraftTempo</a>
-<div class="links"><a href="#guide">How it works</a><a href="https://github.com/hongyuyang224-sudo/GraftTempo" target="_blank" rel="noopener">GitHub <svg class="ico external"><use href="#arrow"/></svg></a></div></nav></header>
+<div class="links"><a class="opt" href="#outcomes">Results guide</a><a href="#guide">How it works</a><a href="https://github.com/hongyuyang224-sudo/GraftTempo" target="_blank" rel="noopener">GitHub <svg class="ico external"><use href="#arrow"/></svg></a></div></nav></header>
 <main>
 <div class="hero"><div class="wrap">
 <div class="intro"><div class="eyebrow"><i></i> Plant electrophysiology</div>
 <h1>Plant Graft Healing Predictor</h1>
-<p>Assess graft healing status from daily electrical signals using machine learning.</p></div>
+<p>Assess graft healing status from daily electrical signals using machine learning.</p>
+<ul class="facts" aria-label="Key features">
+<li><svg class="ico"><use href="#shield"/></svg>Runs locally in your browser</li>
+<li><svg class="ico"><use href="#pulse"/></svg>6–8 consecutive daily readings</li>
+<li><svg class="ico"><use href="#check"/></svg>Four healing outcomes</li>
+</ul></div>
 <svg class="botany" viewBox="0 0 600 265" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <linearGradient id="green" x1="0" y1="1" x2=".8" y2="0"><stop stop-color="#115840"/><stop offset=".55" stop-color="#4b8c4b"/><stop offset="1" stop-color="#8fb748"/></linearGradient>
@@ -185,13 +358,13 @@ h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
 <div class="wrap">
 <div class="work">
 <section class="panel inputs">
-<div class="row"><h2>Daily readings</h2><button type="button" class="text" id="clear">Clear</button></div>
+<div class="row"><div class="title"><span class="step">1</span><h2>Daily readings</h2></div><button type="button" class="text" id="clear">Clear</button></div>
 <p class="hint">Enter the median absolute potential for each day, from oldest to newest. <a href="#guide">Input guide</a></p>
 <form id="form">
 <div class="tabs" role="group" aria-label="Consecutive days">
 <button type="button" data-days="6">6 days</button><button type="button" data-days="7">7 days</button><button type="button" data-days="8">8 days</button></div>
 <div id="fields"></div>
-<div class="row tools"><button type="button" class="text" id="paste"><svg class="ico"><use href="#upload"/></svg> Paste or import CSV</button>
+<div class="row tools"><button type="button" class="ghost" id="paste"><svg class="ico"><use href="#upload"/></svg> Paste or import CSV</button>
 <select id="examples" aria-label="Load example">
 <option value="">Load example</option><option value="growth">Likely Healed</option><option value="wait">Likely Unhealed</option><option value="repeat">Retest Recommended (6-day)</option><option value="carry">Retest Recommended (carryover)</option><option value="review">Abnormal Signal</option>
 </select></div>
@@ -201,32 +374,66 @@ h2{font-size:20px}#fields span{font-size:11px}#fields input{font-size:14px}
 <div class="privacy"><svg class="ico"><use href="#shield"/></svg> Your readings stay in this browser</div>
 </section>
 <section class="panel results" aria-label="Prediction results">
-<div class="row"><h2>Graft healing assessment</h2><span class="badge" id="source"></span></div>
+<div class="row"><div class="title"><span class="step">2</span><h2>Graft healing assessment</h2></div><span class="badge" id="source"></span></div>
 <div id="verdict" aria-live="polite"></div>
+<div id="scale" class="scale" hidden></div>
 <div class="row charthead"><h3>Signal trajectory</h3><span id="range"></span></div>
 <div id="chart"></div>
 <div class="scores" id="scores"></div>
 <details id="diagnostics"><summary>View diagnostics</summary><div id="metrics"></div></details>
 </section>
 </div>
-<div class="row under"><span>Research use only · GraftTempo uses leaf area growth as a proxy for post-grafting recovery.</span>
-<button class="text" id="export"><svg class="ico"><use href="#download"/></svg>Download result</button></div>
-<section id="guide"><h2>How it works</h2>
+<div class="row under"><span class="pill"><svg class="ico"><use href="#shield"/></svg>Research use only</span>
+<button class="secondary" id="export"><svg class="ico"><use href="#download"/></svg>Download result</button></div>
+<section id="guide">
+<div class="guide-head"><div class="eyebrow"><i></i> Method</div><h2>How it works</h2></div>
+<div id="outcomes">
+<h3>Four possible results</h3>
+<div class="outcome-grid">
+<article class="outcome ok"><h4><i></i>Likely Healed</h4><dl><dt>Trigger</dt><dd>The seven-day healing classifier detected a pattern associated with leaf area growth.</dd><dt>Next step</dt><dd>Check leaf area growth and assess the graft directly.</dd></dl></article>
+<article class="outcome wait"><h4><i></i>Likely Unhealed</h4><dl><dt>Trigger</dt><dd>Neither current branch nor an eligible previous window indicated recovery.</dd><dt>Next step</dt><dd>Continue daily monitoring. The result alone cannot establish graft failure.</dd></dl></article>
+<article class="outcome retest"><h4><i></i>Retest Recommended</h4><dl><dt>Trigger</dt><dd>The six-day retest ensemble or one eligible previous window suggested recovery.</dd><dt>Next step</dt><dd>Repeat the measurement and check leaf area.</dd></dl></article>
+<article class="outcome alert"><h4><i></i>Abnormal Signal</h4><dl><dt>Trigger</dt><dd>Anomaly detection flagged the current window. This takes priority over all other results.</dd><dt>Next step</dt><dd>Inspect the plant, patch contact and recording before assessing healing.</dd></dl></article>
+</div>
+<p class="section-note">With six readings, an early screen is reported separately as Early Retest Recommended or No Early Flag.</p>
+</div>
+<div class="windows">
+<h3>Choose a window</h3>
+<div class="window-grid">
+<article class="win-card"><div class="win-num"><b>6</b><span>days</span></div><p>Early retest prompt only.</p></article>
+<article class="win-card"><div class="win-num"><b>7</b><span>days</span></div><p>Healing classifier, retest ensemble and anomaly detection.</p></article>
+<article class="win-card"><div class="win-num"><b>8</b><span>days</span></div><p>Also checks the preceding seven-day window. If it suggested recovery without an anomaly, it can prompt one extra retest.</p></article>
+</div>
+<p class="section-note">Each branch triggers at a score of zero or higher. Scores are decision margins, not probabilities. Change-point and trend diagnostics do not change the result.</p>
+</div>
+<div class="stats-wrap">
+<div class="stat-strip">
+<div class="stat"><b>103</b><span>trajectories</span></div>
+<div class="stat"><b>7</b><span>batches</span></div>
+<div class="stat"><b>105</b><span>labelled windows (22 trajectories, 2 batches)</span></div>
+<div class="stat accent"><b>91.2%</b><span>exploratory balanced accuracy for leaf area growth status</span></div>
+</div>
+<p class="section-note">Exploratory batch-holdout evaluation. Retests counted as positive, before anomaly detection. Accuracy for tissue healing remains unknown and independent validation is pending.</p>
+</div>
+<div class="accordion">
 <details open><summary>How do I prepare a reading?</summary>
 <p>Use one seedling and one recording per day, starting on or after grafting. For each filtered recording, take the absolute value of every electrical potential sample and then find the median. Keep the original recording scale. For example, −0.6, −0.4 and 0.5 give a median of 0.5.</p>
 <p>Day 1 denotes the oldest reading in the chosen window. Use the most recent consecutive days. The study used roughly five-minute recordings. Removing zero samples from raw signals reproduced 1,210 of 1,211 paired filtered recordings. Prefer the supplied filtered series for replication. Never fill missing days with zero or join readings across gaps.</p>
 <p>Paste 6–8 values in time order or import a CSV with a single row or column of values. A two-column file with the header <code>day,median</code> accepts consecutive nonnegative day numbers. <a id="sample" download="grafttempo-example.csv">Download example CSV</a></p></details>
-<details><summary>Which window should I choose?</summary><p><b>6 days</b> gives an early retest prompt only. <b>7 days</b> adds the healing classifier and anomaly detection. <b>8 days</b> also checks the preceding seven-day window. If that window suggested recovery without an anomaly, it can prompt one extra retest.</p>
-<p>Each branch triggers at a score of zero or higher. Scores are decision margins. Change-point and trend diagnostics do not change the result.</p></details>
-<details><summary>What do the results mean?</summary>
-<p>GraftTempo estimates graft healing status using leaf area growth as a proxy for post-grafting recovery. The study did not directly measure tissue healing.</p>
-<p><b>Likely Healed</b> means the seven-day signal suggests recovery. <b>Likely Unhealed</b> means the signal currently provides insufficient evidence of recovery. Continue monitoring the seedling.</p>
-<p><b>Retest Recommended</b> means the six-day ensemble or a previous window suggests recovery. Repeat the measurement. <b>Abnormal Signal</b> takes priority over all other results. Inspect the plant and sensor contact before assessing healing.</p></details>
+<details><summary>Why leaf area growth?</summary>
+<p>Vascular reconnection after grafting is followed by renewed scion growth. In cucumber grafted onto pumpkin, about 85% of plants showed phloem connection by day 3 and about 90% showed xylem connection by day 5, and scion and rootstock biomass increased significantly by day 6 (<a href="https://doi.org/10.1038/s41438-021-00580-5" target="_blank" rel="noopener">Miao et al., 2021</a>). In watermelon, scion true leaf area was measured together with fresh weight, graft union adhesion and vascular connection to compare healing progress (<a href="https://doi.org/10.1093/hr/uhae329" target="_blank" rel="noopener">Wang et al., 2025</a>).</p>
+<p>GraftTempo therefore uses leaf area growth of the growing leaves as a phenotypic indicator of growth recovery during graft healing. Leaf area alone cannot confirm complete vascular reconnection or graft survival, which require direct observation.</p></details>
 <details><summary>What evidence supports the model?</summary>
-<p>Seven batches contributed 103 trajectories. Only two batches had daily leaf area labels, covering 22 trajectories and 105 overlapping windows. In exploratory batch holdout evaluation, the combined screen flagged 88 of 91 positive windows and 2 of 14 negative windows. This gives 91.2% balanced accuracy for the leaf area growth proxy when retests count as positive, before anomaly detection.</p>
+<p>Seven batches contributed 103 trajectories. Only two batches had daily leaf area labels, covering 22 trajectories and 105 overlapping windows. In exploratory batch holdout evaluation, the combined screen flagged 88 of 91 positive windows and 2 of 14 negative windows. This gives 91.2% balanced accuracy for leaf area growth status when retests count as positive, before anomaly detection.</p>
 <p>Anomaly detection flagged 5 of 6 evaluable events on the event day and 8 of 91 growth-positive windows. These data also informed model selection. The browser uses a full-data refit. Independent validation is pending. The model cannot establish vascular reconnection, graft survival or advance warning of failure.</p></details>
+</div>
 </section>
-<footer>GraftTempo v1.0 <span>Frozen model · 19 Dec 2026</span></footer>
+<footer>
+<div class="foot-top"><a class="brand small" href="#"><svg aria-hidden="true"><use href="#leaf"/></svg>GraftTempo</a>
+<div class="foot-links"><a href="https://github.com/hongyuyang224-sudo/GraftTempo" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/hongyuyang224-sudo/GraftTempo/blob/main/data/README.md" target="_blank" rel="noopener">Data guide</a><a href="#guide">How it works</a></div></div>
+<p>GraftTempo assesses graft healing status using leaf area growth of the growing leaves as an indicator of growth recovery during graft healing. Leaf area alone cannot confirm complete vascular reconnection.</p>
+<div class="foot-meta"><span>GraftTempo v1.0</span><span>Frozen model · 19 Dec 2026</span><span>Research use only</span></div>
+</footer>
 </div></main>
 <dialog id="importer"><form method="dialog"><div class="row"><h2>Import daily readings</h2><button aria-label="Close" class="text">✕</button></div></form>
 <p class="hint">Paste 6–8 consecutive daily medians, separated by commas, spaces or line breaks. You can also load a CSV file.</p>
@@ -450,14 +657,20 @@ const examples = {
   wait: [0.445281,0.480609,0.5865025,0.58684,0.55914,0.559577,0.583037,0.5867515]
 };
 const notes = {
-  healed_7d: ["The seven-day signal suggests recovery. Check for leaf area growth.", ""],
-  retest_6d: ["Only the six-day ensemble suggests recovery. Measure leaf area again.", "warn"],
-  retest_carry1: ["The previous window showed signs of recovery. Repeat the measurement today.", "warn"],
-  anomaly_alert: ["Inspect the graft and sensor contact before assessing healing.", "warn"],
-  not_ready: ["The signal shows no clear sign of recovery yet. Continue daily measurements.", "off"],
-  early_wait: ["Collect a seventh reading for a healing assessment and anomaly detection.", "off"],
-  early_retest: ["Recheck leaf area. A healing assessment requires a seventh reading.", "warn"]
+  healed_7d: ["The seven-day signal suggests recovery. Check for leaf area growth.", "ok", "check"],
+  retest_6d: ["Only the six-day ensemble suggests recovery. Measure leaf area again.", "retest", "repeat"],
+  retest_carry1: ["The previous window showed signs of recovery. Repeat the measurement today.", "retest", "repeat"],
+  anomaly_alert: ["Inspect the graft and sensor contact before assessing healing.", "alert", "alert"],
+  not_ready: ["The signal shows no clear sign of recovery yet. Continue daily measurements.", "wait", "clock"],
+  early_wait: ["Collect a seventh reading for a healing assessment and anomaly detection.", "wait", "clock"],
+  early_retest: ["Recheck leaf area. A healing assessment requires a seventh reading.", "retest", "repeat"]
 };
+const outcomeScale = [
+  ["Likely Healed", "ok"],
+  ["Likely Unhealed", "wait"],
+  ["Retest Recommended", "retest"],
+  ["Abnormal Signal", "alert"]
+];
 let report = null, example = null;
 const tabs = [...document.querySelectorAll("[data-days]")];
 const fields = () => [...$("fields").querySelectorAll("input")];
@@ -490,8 +703,8 @@ function readSeries(raw) {
 function empty() {
   report = example = null;
   $("source").textContent = "Awaiting prediction";
-  for (const id of ["chart","scores","verdict","metrics","error","range"]) $(id).replaceChildren();
-  $("diagnostics").hidden = $("export").disabled = true;
+  for (const id of ["chart","scores","verdict","scale","metrics","error","range"]) $(id).replaceChildren();
+  $("scale").hidden = $("diagnostics").hidden = $("export").disabled = true;
   $("diagnostics").open = false;
 }
 function showFields(values) {
@@ -522,21 +735,32 @@ function chart() {
   const span = max-min;
   const low = Math.max(0,min-.14*span), high = max+.14*span;
   const label = n => n >= 1e4 || span < 1e-5 ? n.toExponential(2) : n.toFixed(Math.min(6,Math.max(3, Math.ceil(-Math.log10(span))+1)));
-  const left = Math.max(47, label(high).length*6.6+8), bottom = height-25;
-  const px = i => left + (width-left-17)*i/(v.length-1);
-  const py = n => 9 + (bottom-9)*(high-n)/(high-low);
-  let svg = '<svg role="img" aria-label="Daily signal medians, oldest to newest" viewBox="0 0 '+width+' '+height+'"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#42b37c" stop-opacity=".30"/><stop offset="1" stop-color="#42b37c" stop-opacity=".02"/></linearGradient></defs>';
+  const top = v.length === 8 ? 26 : 18;
+  const left = Math.max(47, label(high).length*6.6+8), bottom = height-25, right = width-17;
+  const px = i => left + (right-left)*i/(v.length-1);
+  const py = n => top + (bottom-top)*(high-n)/(high-low);
+  let svg = '<svg role="img" aria-label="Daily signal medians, oldest to newest" viewBox="0 0 '+width+' '+height+'"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#3da873" stop-opacity=".28"/><stop offset="1" stop-color="#3da873" stop-opacity=".02"/></linearGradient></defs>';
+  if (v.length === 8) {
+    const bx = (px(0) + px(1)) / 2;
+    svg += '<rect x="'+bx+'" y="2" width="'+(right-bx+8)+'" height="'+(bottom-2)+'" rx="6" fill="#eef7ef"/>';
+    svg += '<text class="band-lbl" text-anchor="start" x="'+(bx+8)+'" y="15">Current 7-day window</text>';
+  }
   for(let i=0;i<5;i++){
     const level = low+(high-low)*i/4, y = py(level);
-    svg += '<path d="M'+left+' '+y+'H'+(width-17)+'" stroke="#dae5dd" stroke-dasharray="3 4"/><text text-anchor="end" x="'+(left-10)+'" y="'+(y+4)+'">'+label(level)+'</text>';
+    svg += '<path d="M'+left+' '+y+'H'+right+'" stroke="#e3ebe5" stroke-dasharray="3 4"/><text text-anchor="end" x="'+(left-10)+'" y="'+(y+4)+'">'+label(level)+'</text>';
   }
   const path = "M"+v.map((val,i)=>px(i)+" "+py(val)).join(" L");
   svg += '<path d="'+path+'V'+bottom+'H'+left+'Z" fill="url(#fade)"/><path d="'+path+'" stroke="#127251" stroke-width="2.5" fill="none" stroke-linejoin="round"/>';
   v.forEach((val,i)=>{
     const x=px(i), y=py(val), last=i===v.length-1;
-    if(last) svg+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#b9e5b0" opacity=".65"/>';
-    svg+='<circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+(last?"#16744c":"white")+'" stroke="#127251" stroke-width="2.2"><title>Day '+(i+1)+' · '+val+'</title></circle><text x="'+x+'" y="'+(height-3)+'" text-anchor="middle">'+(width<400?"D":"Day ")+(i+1)+'</text>';
+    if(last) svg+='<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="#b9e5b0" opacity=".6"/>';
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+(last?"#16744c":"white")+'" stroke="#127251" stroke-width="2.2"><title>Day '+(i+1)+' · '+val+'</title></circle><text x="'+x+'" y="'+(height-4)+'" text-anchor="middle">'+(width<400?"D":"Day ")+(i+1)+'</text>';
   });
+  const lastVal = v[v.length-1], prevVal = v[v.length-2];
+  const lastPy = py(lastVal);
+  const placeBelow = lastVal < prevVal && lastPy + 22 < bottom - 4;
+  const lastY = placeBelow ? lastPy + 21 : Math.max(12, lastPy - 13);
+  svg += '<text class="val-lbl" text-anchor="end" x="'+(right+2)+'" y="'+lastY+'">'+label(lastVal)+'</text>';
   el.innerHTML = svg+"</svg>";
 }
 function run() {
@@ -544,17 +768,40 @@ function run() {
   try {
     const values = fields().map(i => number(i.value));
     const result = predictPlant(values, WEIGHTS);
-    report = {model:WEIGHTS.model_name,assessment:"Plant Graft Healing Predictor",proxy:"Leaf area growth is an indirect indicator of recovery.",version:WEIGHTS.version,example,values,result};
+    report = {
+      model: WEIGHTS.model_name,
+      assessment: "Plant Graft Healing Predictor",
+      indicator: "Leaf area growth of the growing leaves is used as an indicator of growth recovery during graft healing. It cannot confirm complete vascular reconnection on its own.",
+      version: WEIGHTS.version,
+      example,
+      values,
+      result
+    };
     const r = result, d = r.diagnostics;
-    const [note,cls] = notes[r.verdict_code];
+    const [note,cls,icon] = notes[r.verdict_code];
+    const kicker = r.n_days === 6 ? "Early screen · 6 days" : (r.n_days === 8 ? "Seven-day assessment · previous window checked" : "Seven-day assessment");
     $("source").textContent = example ? "Example data" : "Your readings";
-    $("verdict").innerHTML = '<div class="flag '+cls+'"><svg class="ico"><use href="#pulse"/></svg><div><strong>'+r.verdict+'</strong><p>'+note+'</p></div></div>';
+    $("verdict").innerHTML = '<div class="flag '+cls+'"><svg class="ico"><use href="#'+icon+'"/></svg><div><span class="kicker">'+kicker+'</span><strong>'+r.verdict+'</strong><p>'+note+'</p></div></div>';
+    if (r.n_days === 6) {
+      $("scale").replaceChildren();
+      $("scale").hidden = true;
+    } else {
+      $("scale").innerHTML = outcomeScale.map(([lbl,tone]) => '<span class="'+tone+(lbl===r.verdict?" on":"")+'">'+lbl+'</span>').join("");
+      $("scale").hidden = false;
+    }
     $("range").textContent = values.length+" consecutive days";
     chart();
-    const score = (key,value,style) => '<div><span>'+key+'</span><b class="'+style+'">'+value+'</b></div>';
-    $("scores").innerHTML = score("Healing score",fmt(r.score_7d),d && r.score_7d>=0?"on":"") +
-      score("Retest score",fmt(r.score_6d),r.score_6d>=0?"on":"") +
-      score("Anomaly detection",!d?"N/A":r.anomaly_flag?"Abnormal":"Clear",!d?"":r.anomaly_flag?"review":"on");
+    const score = (key,value,style,cardTone,sub) => '<div class="'+cardTone+'"><span>'+key+'</span><b class="'+style+'">'+value+'</b><small>'+sub+'</small></div>';
+    const healSub = !d ? "Needs 7 days" : r.score_7d >= 0 ? "Triggered" : "Below threshold";
+    const healTone = d && r.score_7d >= 0 ? "ok" : "";
+    const retSub = r.score_6d >= 0 ? "Triggered" : "Below threshold";
+    const retTone = r.score_6d >= 0 ? "ok" : "";
+    const anomSub = !d ? "Needs 7 days" : r.anomaly_flag ? "Inspect plant" : "No anomaly";
+    const anomTone = !d ? "" : r.anomaly_flag ? "alert" : "ok";
+    $("scores").innerHTML =
+      score("Healing score",fmt(r.score_7d),d && r.score_7d>=0?"on":"",healTone,healSub) +
+      score("Retest score",fmt(r.score_6d),r.score_6d>=0?"on":"",retTone,retSub) +
+      score("Anomaly detection",!d?"N/A":r.anomaly_flag?"Abnormal":"Clear",!d?"":r.anomaly_flag?"review":"on",anomTone,anomSub);
     $("diagnostics").hidden = $("export").disabled = false;
     const line = (a,b) => '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
     $("metrics").innerHTML = '<p>The healing score uses seven days and the retest score uses six. Scores trigger at zero or above. They are not probabilities.</p>' +

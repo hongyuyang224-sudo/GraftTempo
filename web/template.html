@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Estimate graft healing from daily electrical signals using leaf area growth as a proxy for recovery. Runs locally in your browser.">
+<meta name="description" content="Assess graft healing status from daily electrical signals, using leaf area growth as an indicator of growth recovery. Runs locally in your browser.">
 <title>GraftTempo · Plant Graft Healing Predictor</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23105541'/%3E%3Cpath d='M10 31Q11 7 31 9Q31 29 13 27L25 15Z' fill='%23d1ed97'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style>
@@ -16,26 +16,35 @@
 <symbol id="download" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 4v11M7 10l5 5 5-5"/></symbol>
 <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
 <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 3v5h5M4 13a8 8 0 0 0 14.6 4.5L20 16M20 21v-5h-5"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"/></symbol>
 </defs></svg>
 <header><nav class="wrap"><a class="brand" href="#"><svg aria-hidden="true"><use href="#leaf"/></svg>GraftTempo</a>
-<div class="links"><a href="#guide">How it works</a><a href="https://github.com/hongyuyang224-sudo/GraftTempo" target="_blank" rel="noopener">GitHub <svg class="ico external"><use href="#arrow"/></svg></a></div></nav></header>
+<div class="links"><a class="opt" href="#outcomes">Results guide</a><a href="#guide">How it works</a><a href="https://github.com/hongyuyang224-sudo/GraftTempo" target="_blank" rel="noopener">GitHub <svg class="ico external"><use href="#arrow"/></svg></a></div></nav></header>
 <main>
 <div class="hero"><div class="wrap">
 <div class="intro"><div class="eyebrow"><i></i> Plant electrophysiology</div>
 <h1>Plant Graft Healing Predictor</h1>
-<p>Assess graft healing status from daily electrical signals using machine learning.</p></div>
+<p>Assess graft healing status from daily electrical signals using machine learning.</p>
+<ul class="facts" aria-label="Key features">
+<li><svg class="ico"><use href="#shield"/></svg>Runs locally in your browser</li>
+<li><svg class="ico"><use href="#pulse"/></svg>6–8 consecutive daily readings</li>
+<li><svg class="ico"><use href="#check"/></svg>Four healing outcomes</li>
+</ul></div>
 <!--ART-->
 </div></div>
 <div class="wrap">
 <div class="work">
 <section class="panel inputs">
-<div class="row"><h2>Daily readings</h2><button type="button" class="text" id="clear">Clear</button></div>
+<div class="row"><div class="title"><span class="step">1</span><h2>Daily readings</h2></div><button type="button" class="text" id="clear">Clear</button></div>
 <p class="hint">Enter the median absolute potential for each day, from oldest to newest. <a href="#guide">Input guide</a></p>
 <form id="form">
 <div class="tabs" role="group" aria-label="Consecutive days">
 <button type="button" data-days="6">6 days</button><button type="button" data-days="7">7 days</button><button type="button" data-days="8">8 days</button></div>
 <div id="fields"></div>
-<div class="row tools"><button type="button" class="text" id="paste"><svg class="ico"><use href="#upload"/></svg> Paste or import CSV</button>
+<div class="row tools"><button type="button" class="ghost" id="paste"><svg class="ico"><use href="#upload"/></svg> Paste or import CSV</button>
 <select id="examples" aria-label="Load example">
 <option value="">Load example</option><option value="growth">Likely Healed</option><option value="wait">Likely Unhealed</option><option value="repeat">Retest Recommended (6-day)</option><option value="carry">Retest Recommended (carryover)</option><option value="review">Abnormal Signal</option>
 </select></div>
@@ -45,32 +54,66 @@
 <div class="privacy"><svg class="ico"><use href="#shield"/></svg> Your readings stay in this browser</div>
 </section>
 <section class="panel results" aria-label="Prediction results">
-<div class="row"><h2>Graft healing assessment</h2><span class="badge" id="source"></span></div>
+<div class="row"><div class="title"><span class="step">2</span><h2>Graft healing assessment</h2></div><span class="badge" id="source"></span></div>
 <div id="verdict" aria-live="polite"></div>
+<div id="scale" class="scale" hidden></div>
 <div class="row charthead"><h3>Signal trajectory</h3><span id="range"></span></div>
 <div id="chart"></div>
 <div class="scores" id="scores"></div>
 <details id="diagnostics"><summary>View diagnostics</summary><div id="metrics"></div></details>
 </section>
 </div>
-<div class="row under"><span>Research use only · GraftTempo uses leaf area growth as a proxy for post-grafting recovery.</span>
-<button class="text" id="export"><svg class="ico"><use href="#download"/></svg>Download result</button></div>
-<section id="guide"><h2>How it works</h2>
+<div class="row under"><span class="pill"><svg class="ico"><use href="#shield"/></svg>Research use only</span>
+<button class="secondary" id="export"><svg class="ico"><use href="#download"/></svg>Download result</button></div>
+<section id="guide">
+<div class="guide-head"><div class="eyebrow"><i></i> Method</div><h2>How it works</h2></div>
+<div id="outcomes">
+<h3>Four possible results</h3>
+<div class="outcome-grid">
+<article class="outcome ok"><h4><i></i>Likely Healed</h4><dl><dt>Trigger</dt><dd>The seven-day healing classifier detected a pattern associated with leaf area growth.</dd><dt>Next step</dt><dd>Check leaf area growth and assess the graft directly.</dd></dl></article>
+<article class="outcome wait"><h4><i></i>Likely Unhealed</h4><dl><dt>Trigger</dt><dd>Neither current branch nor an eligible previous window indicated recovery.</dd><dt>Next step</dt><dd>Continue daily monitoring. The result alone cannot establish graft failure.</dd></dl></article>
+<article class="outcome retest"><h4><i></i>Retest Recommended</h4><dl><dt>Trigger</dt><dd>The six-day retest ensemble or one eligible previous window suggested recovery.</dd><dt>Next step</dt><dd>Repeat the measurement and check leaf area.</dd></dl></article>
+<article class="outcome alert"><h4><i></i>Abnormal Signal</h4><dl><dt>Trigger</dt><dd>Anomaly detection flagged the current window. This takes priority over all other results.</dd><dt>Next step</dt><dd>Inspect the plant, patch contact and recording before assessing healing.</dd></dl></article>
+</div>
+<p class="section-note">With six readings, an early screen is reported separately as Early Retest Recommended or No Early Flag.</p>
+</div>
+<div class="windows">
+<h3>Choose a window</h3>
+<div class="window-grid">
+<article class="win-card"><div class="win-num"><b>6</b><span>days</span></div><p>Early retest prompt only.</p></article>
+<article class="win-card"><div class="win-num"><b>7</b><span>days</span></div><p>Healing classifier, retest ensemble and anomaly detection.</p></article>
+<article class="win-card"><div class="win-num"><b>8</b><span>days</span></div><p>Also checks the preceding seven-day window. If it suggested recovery without an anomaly, it can prompt one extra retest.</p></article>
+</div>
+<p class="section-note">Each branch triggers at a score of zero or higher. Scores are decision margins, not probabilities. Change-point and trend diagnostics do not change the result.</p>
+</div>
+<div class="stats-wrap">
+<div class="stat-strip">
+<div class="stat"><b>103</b><span>trajectories</span></div>
+<div class="stat"><b>7</b><span>batches</span></div>
+<div class="stat"><b>105</b><span>labelled windows (22 trajectories, 2 batches)</span></div>
+<div class="stat accent"><b>91.2%</b><span>exploratory balanced accuracy for leaf area growth status</span></div>
+</div>
+<p class="section-note">Exploratory batch-holdout evaluation. Retests counted as positive, before anomaly detection. Accuracy for tissue healing remains unknown and independent validation is pending.</p>
+</div>
+<div class="accordion">
 <details open><summary>How do I prepare a reading?</summary>
 <p>Use one seedling and one recording per day, starting on or after grafting. For each filtered recording, take the absolute value of every electrical potential sample and then find the median. Keep the original recording scale. For example, −0.6, −0.4 and 0.5 give a median of 0.5.</p>
 <p>Day 1 denotes the oldest reading in the chosen window. Use the most recent consecutive days. The study used roughly five-minute recordings. Removing zero samples from raw signals reproduced 1,210 of 1,211 paired filtered recordings. Prefer the supplied filtered series for replication. Never fill missing days with zero or join readings across gaps.</p>
 <p>Paste 6–8 values in time order or import a CSV with a single row or column of values. A two-column file with the header <code>day,median</code> accepts consecutive nonnegative day numbers. <a id="sample" download="grafttempo-example.csv">Download example CSV</a></p></details>
-<details><summary>Which window should I choose?</summary><p><b>6 days</b> gives an early retest prompt only. <b>7 days</b> adds the healing classifier and anomaly detection. <b>8 days</b> also checks the preceding seven-day window. If that window suggested recovery without an anomaly, it can prompt one extra retest.</p>
-<p>Each branch triggers at a score of zero or higher. Scores are decision margins. Change-point and trend diagnostics do not change the result.</p></details>
-<details><summary>What do the results mean?</summary>
-<p>GraftTempo estimates graft healing status using leaf area growth as a proxy for post-grafting recovery. The study did not directly measure tissue healing.</p>
-<p><b>Likely Healed</b> means the seven-day signal suggests recovery. <b>Likely Unhealed</b> means the signal currently provides insufficient evidence of recovery. Continue monitoring the seedling.</p>
-<p><b>Retest Recommended</b> means the six-day ensemble or a previous window suggests recovery. Repeat the measurement. <b>Abnormal Signal</b> takes priority over all other results. Inspect the plant and sensor contact before assessing healing.</p></details>
+<details><summary>Why leaf area growth?</summary>
+<p>Vascular reconnection after grafting is followed by renewed scion growth. In cucumber grafted onto pumpkin, about 85% of plants showed phloem connection by day 3 and about 90% showed xylem connection by day 5, and scion and rootstock biomass increased significantly by day 6 (<a href="https://doi.org/10.1038/s41438-021-00580-5" target="_blank" rel="noopener">Miao et al., 2021</a>). In watermelon, scion true leaf area was measured together with fresh weight, graft union adhesion and vascular connection to compare healing progress (<a href="https://doi.org/10.1093/hr/uhae329" target="_blank" rel="noopener">Wang et al., 2025</a>).</p>
+<p>GraftTempo therefore uses leaf area growth of the growing leaves as a phenotypic indicator of growth recovery during graft healing. Leaf area alone cannot confirm complete vascular reconnection or graft survival, which require direct observation.</p></details>
 <details><summary>What evidence supports the model?</summary>
-<p>Seven batches contributed 103 trajectories. Only two batches had daily leaf area labels, covering 22 trajectories and 105 overlapping windows. In exploratory batch holdout evaluation, the combined screen flagged 88 of 91 positive windows and 2 of 14 negative windows. This gives 91.2% balanced accuracy for the leaf area growth proxy when retests count as positive, before anomaly detection.</p>
+<p>Seven batches contributed 103 trajectories. Only two batches had daily leaf area labels, covering 22 trajectories and 105 overlapping windows. In exploratory batch holdout evaluation, the combined screen flagged 88 of 91 positive windows and 2 of 14 negative windows. This gives 91.2% balanced accuracy for leaf area growth status when retests count as positive, before anomaly detection.</p>
 <p>Anomaly detection flagged 5 of 6 evaluable events on the event day and 8 of 91 growth-positive windows. These data also informed model selection. The browser uses a full-data refit. Independent validation is pending. The model cannot establish vascular reconnection, graft survival or advance warning of failure.</p></details>
+</div>
 </section>
-<footer>GraftTempo v1.0 <span>Frozen model · 19 Dec 2026</span></footer>
+<footer>
+<div class="foot-top"><a class="brand small" href="#"><svg aria-hidden="true"><use href="#leaf"/></svg>GraftTempo</a>
+<div class="foot-links"><a href="https://github.com/hongyuyang224-sudo/GraftTempo" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/hongyuyang224-sudo/GraftTempo/blob/main/data/README.md" target="_blank" rel="noopener">Data guide</a><a href="#guide">How it works</a></div></div>
+<p>GraftTempo assesses graft healing status using leaf area growth of the growing leaves as an indicator of growth recovery during graft healing. Leaf area alone cannot confirm complete vascular reconnection.</p>
+<div class="foot-meta"><span>GraftTempo v1.0</span><span>Frozen model · 19 Dec 2026</span><span>Research use only</span></div>
+</footer>
 </div></main>
 <dialog id="importer"><form method="dialog"><div class="row"><h2>Import daily readings</h2><button aria-label="Close" class="text">✕</button></div></form>
 <p class="hint">Paste 6–8 consecutive daily medians, separated by commas, spaces or line breaks. You can also load a CSV file.</p>

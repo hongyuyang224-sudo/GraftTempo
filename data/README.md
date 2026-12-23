@@ -1,5 +1,7 @@
 # GraftTempo data
 
+GraftTempo assesses graft healing status using leaf area growth of the growing leaves as an indicator of growth recovery during graft healing. The binary targets in these files refer to observed leaf area growth. The terms **Likely Healed** and **Likely Unhealed** describe model estimates only.
+
 ## Source files
 
 The [raw directory](raw/) contains the individual Excel workbooks in their original internal folder structure. File names and event descriptions preserve the original language. Use a ZIP reader with UTF-8 support.

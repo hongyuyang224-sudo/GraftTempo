@@ -17,15 +17,20 @@ const {pathToFileURL} = require("url");
     const fit = async () => assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await fit();
     assert.equal(await txt("h1"),"Plant Graft Healing Predictor");
+    assert.equal(await txt(".intro p"),"Assess graft healing status from daily electrical signals using machine learning.");
+    assert.equal(await txt("footer p"),"GraftTempo assesses graft healing status using leaf area growth of the growing leaves as an indicator of growth recovery during graft healing. Leaf area alone cannot confirm complete vascular reconnection.");
     await page.screenshot({path:"build/desktop.png"});
+    await page.screenshot({path:"build/desktop-full.png",fullPage:true});
     const examples = {repeat:"Retest Recommended",carry:"Retest Recommended",review:"Abnormal Signal",wait:"Likely Unhealed",growth:"Likely Healed"};
     for(const [key,val] of Object.entries(examples)){
       await page.selectOption("#examples",key);
       assert.equal(await txt("#verdict strong"),val);
+      assert.equal(await txt("#scale .on"),val);
       if(key==="carry") assert.match(await txt("#verdict p"),/previous window/);
       if(key==="repeat") assert.match(await txt("#verdict p"),/six-day ensemble/);
     }
     await page.click('[data-days="6"]');
+    assert.ok(await page.locator("#scale").isHidden());
     assert.equal(await txt(".scores div:last-child b"),"N/A");
     assert.match(await txt("#verdict strong"),/^(Early Retest Recommended|No Early Flag)$/);
     await page.click('[data-days="7"]');
@@ -48,14 +53,18 @@ const {pathToFileURL} = require("url");
     assert.equal(report.model,"GraftTempo");
     assert.equal(report.result.n_days,7);
     assert.equal(report.result.verdict,await txt("#verdict strong"));
-    assert.match(report.proxy,/Leaf area growth/);
+    assert.match(report.indicator,/Leaf area growth/);
     await page.click("#diagnostics summary");
     assert.match(await txt("#metrics"),/BOCPD/);
     await page.reload();
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
     for (const width of [1024,801,768,390,320]) {
       await page.setViewportSize({width,height:844});
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
       await fit();
+      if(width===1024)await page.screenshot({path:"build/w1024.png",fullPage:true});
       if(width===390)await page.screenshot({path:"build/mobile.png",fullPage:true});
+      if(width===320)await page.screenshot({path:"build/w320.png",fullPage:true});
     }
     assert.deepEqual(errors,[]);
     console.log("Passed screen sizes, examples, input validation, CSV, diagnostics and download.");

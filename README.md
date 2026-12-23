@@ -4,7 +4,7 @@
 
 Assess graft healing status from daily electrical signals using machine learning.
 
-GraftTempo estimates graft healing status using **leaf area growth as a proxy for post-grafting recovery**. The training labels record leaf area growth. Tissue healing, vascular reconnection and graft survival require separate observations.
+GraftTempo assesses graft healing status using leaf area growth of the growing leaves as an indicator of growth recovery during graft healing ([Miao et al., 2021](https://doi.org/10.1038/s41438-021-00580-5); [Wang et al., 2025](https://doi.org/10.1093/hr/uhae329)). The training labels record leaf area growth. Leaf area alone cannot confirm complete vascular reconnection. Tissue healing, vascular reconnection and graft survival require separate observations.
 
 ## Model architecture
 
@@ -65,7 +65,7 @@ The exploratory [batch holdout evaluation](data/holdout.csv) used 105 overlappin
 | Plus six-day retest | 80 / 91 | 2 / 14 | 86.8% |
 | Plus one carryover | 88 / 91 | 2 / 14 | 91.2% |
 
-Anomaly detection flagged 5 of 6 evaluable events on the event day and 8 of 91 growth-positive windows. One additional event lacked an event-day recording. The 91.2% figure measures agreement with the leaf area growth proxy before anomaly detection. Accuracy for tissue healing remains unknown. All labelled negative windows ended on days 6 or 7. Later false positives and reversals in growth status remain uncertain.
+Anomaly detection flagged 5 of 6 evaluable events on the event day and 8 of 91 growth-positive windows. One additional event lacked an event-day recording. The 91.2% figure measures agreement with leaf area growth status before anomaly detection. Accuracy for tissue healing remains unknown. All labelled negative windows ended on days 6 or 7. Later false positives and reversals in growth status remain uncertain.
 
 These batches informed model selection. Independent prospective validation is pending. The released predictor uses a full-data refit. Running it on the same records will give different results from held-out evaluation.
 

@@ -8,14 +8,20 @@ const examples = {
   wait: [0.445281,0.480609,0.5865025,0.58684,0.55914,0.559577,0.583037,0.5867515]
 };
 const notes = {
-  healed_7d: ["The seven-day signal suggests recovery. Check for leaf area growth.", ""],
-  retest_6d: ["Only the six-day ensemble suggests recovery. Measure leaf area again.", "warn"],
-  retest_carry1: ["The previous window showed signs of recovery. Repeat the measurement today.", "warn"],
-  anomaly_alert: ["Inspect the graft and sensor contact before assessing healing.", "warn"],
-  not_ready: ["The signal shows no clear sign of recovery yet. Continue daily measurements.", "off"],
-  early_wait: ["Collect a seventh reading for a healing assessment and anomaly detection.", "off"],
-  early_retest: ["Recheck leaf area. A healing assessment requires a seventh reading.", "warn"]
+  healed_7d: ["The seven-day signal suggests recovery. Check for leaf area growth.", "ok", "check"],
+  retest_6d: ["Only the six-day ensemble suggests recovery. Measure leaf area again.", "retest", "repeat"],
+  retest_carry1: ["The previous window showed signs of recovery. Repeat the measurement today.", "retest", "repeat"],
+  anomaly_alert: ["Inspect the graft and sensor contact before assessing healing.", "alert", "alert"],
+  not_ready: ["The signal shows no clear sign of recovery yet. Continue daily measurements.", "wait", "clock"],
+  early_wait: ["Collect a seventh reading for a healing assessment and anomaly detection.", "wait", "clock"],
+  early_retest: ["Recheck leaf area. A healing assessment requires a seventh reading.", "retest", "repeat"]
 };
+const outcomeScale = [
+  ["Likely Healed", "ok"],
+  ["Likely Unhealed", "wait"],
+  ["Retest Recommended", "retest"],
+  ["Abnormal Signal", "alert"]
+];
 let report = null, example = null;
 const tabs = [...document.querySelectorAll("[data-days]")];
 const fields = () => [...$("fields").querySelectorAll("input")];
@@ -48,8 +54,8 @@ function readSeries(raw) {
 function empty() {
   report = example = null;
   $("source").textContent = "Awaiting prediction";
-  for (const id of ["chart","scores","verdict","metrics","error","range"]) $(id).replaceChildren();
-  $("diagnostics").hidden = $("export").disabled = true;
+  for (const id of ["chart","scores","verdict","scale","metrics","error","range"]) $(id).replaceChildren();
+  $("scale").hidden = $("diagnostics").hidden = $("export").disabled = true;
   $("diagnostics").open = false;
 }
 function showFields(values) {
@@ -80,21 +86,32 @@ function chart() {
   const span = max-min;
   const low = Math.max(0,min-.14*span), high = max+.14*span;
   const label = n => n >= 1e4 || span < 1e-5 ? n.toExponential(2) : n.toFixed(Math.min(6,Math.max(3, Math.ceil(-Math.log10(span))+1)));
-  const left = Math.max(47, label(high).length*6.6+8), bottom = height-25;
-  const px = i => left + (width-left-17)*i/(v.length-1);
-  const py = n => 9 + (bottom-9)*(high-n)/(high-low);
-  let svg = '<svg role="img" aria-label="Daily signal medians, oldest to newest" viewBox="0 0 '+width+' '+height+'"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#42b37c" stop-opacity=".30"/><stop offset="1" stop-color="#42b37c" stop-opacity=".02"/></linearGradient></defs>';
+  const top = v.length === 8 ? 26 : 18;
+  const left = Math.max(47, label(high).length*6.6+8), bottom = height-25, right = width-17;
+  const px = i => left + (right-left)*i/(v.length-1);
+  const py = n => top + (bottom-top)*(high-n)/(high-low);
+  let svg = '<svg role="img" aria-label="Daily signal medians, oldest to newest" viewBox="0 0 '+width+' '+height+'"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#3da873" stop-opacity=".28"/><stop offset="1" stop-color="#3da873" stop-opacity=".02"/></linearGradient></defs>';
+  if (v.length === 8) {
+    const bx = (px(0) + px(1)) / 2;
+    svg += '<rect x="'+bx+'" y="2" width="'+(right-bx+8)+'" height="'+(bottom-2)+'" rx="6" fill="#eef7ef"/>';
+    svg += '<text class="band-lbl" text-anchor="start" x="'+(bx+8)+'" y="15">Current 7-day window</text>';
+  }
   for(let i=0;i<5;i++){
     const level = low+(high-low)*i/4, y = py(level);
-    svg += '<path d="M'+left+' '+y+'H'+(width-17)+'" stroke="#dae5dd" stroke-dasharray="3 4"/><text text-anchor="end" x="'+(left-10)+'" y="'+(y+4)+'">'+label(level)+'</text>';
+    svg += '<path d="M'+left+' '+y+'H'+right+'" stroke="#e3ebe5" stroke-dasharray="3 4"/><text text-anchor="end" x="'+(left-10)+'" y="'+(y+4)+'">'+label(level)+'</text>';
   }
   const path = "M"+v.map((val,i)=>px(i)+" "+py(val)).join(" L");
   svg += '<path d="'+path+'V'+bottom+'H'+left+'Z" fill="url(#fade)"/><path d="'+path+'" stroke="#127251" stroke-width="2.5" fill="none" stroke-linejoin="round"/>';
   v.forEach((val,i)=>{
     const x=px(i), y=py(val), last=i===v.length-1;
-    if(last) svg+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#b9e5b0" opacity=".65"/>';
-    svg+='<circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+(last?"#16744c":"white")+'" stroke="#127251" stroke-width="2.2"><title>Day '+(i+1)+' · '+val+'</title></circle><text x="'+x+'" y="'+(height-3)+'" text-anchor="middle">'+(width<400?"D":"Day ")+(i+1)+'</text>';
+    if(last) svg+='<circle cx="'+x+'" cy="'+y+'" r="10.5" fill="#b9e5b0" opacity=".6"/>';
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="4.2" fill="'+(last?"#16744c":"white")+'" stroke="#127251" stroke-width="2.2"><title>Day '+(i+1)+' · '+val+'</title></circle><text x="'+x+'" y="'+(height-4)+'" text-anchor="middle">'+(width<400?"D":"Day ")+(i+1)+'</text>';
   });
+  const lastVal = v[v.length-1], prevVal = v[v.length-2];
+  const lastPy = py(lastVal);
+  const placeBelow = lastVal < prevVal && lastPy + 22 < bottom - 4;
+  const lastY = placeBelow ? lastPy + 21 : Math.max(12, lastPy - 13);
+  svg += '<text class="val-lbl" text-anchor="end" x="'+(right+2)+'" y="'+lastY+'">'+label(lastVal)+'</text>';
   el.innerHTML = svg+"</svg>";
 }
 function run() {
@@ -102,17 +119,40 @@ function run() {
   try {
     const values = fields().map(i => number(i.value));
     const result = predictPlant(values, WEIGHTS);
-    report = {model:WEIGHTS.model_name,assessment:"Plant Graft Healing Predictor",proxy:"Leaf area growth is an indirect indicator of recovery.",version:WEIGHTS.version,example,values,result};
+    report = {
+      model: WEIGHTS.model_name,
+      assessment: "Plant Graft Healing Predictor",
+      indicator: "Leaf area growth of the growing leaves is used as an indicator of growth recovery during graft healing. It cannot confirm complete vascular reconnection on its own.",
+      version: WEIGHTS.version,
+      example,
+      values,
+      result
+    };
     const r = result, d = r.diagnostics;
-    const [note,cls] = notes[r.verdict_code];
+    const [note,cls,icon] = notes[r.verdict_code];
+    const kicker = r.n_days === 6 ? "Early screen · 6 days" : (r.n_days === 8 ? "Seven-day assessment · previous window checked" : "Seven-day assessment");
     $("source").textContent = example ? "Example data" : "Your readings";
-    $("verdict").innerHTML = '<div class="flag '+cls+'"><svg class="ico"><use href="#pulse"/></svg><div><strong>'+r.verdict+'</strong><p>'+note+'</p></div></div>';
+    $("verdict").innerHTML = '<div class="flag '+cls+'"><svg class="ico"><use href="#'+icon+'"/></svg><div><span class="kicker">'+kicker+'</span><strong>'+r.verdict+'</strong><p>'+note+'</p></div></div>';
+    if (r.n_days === 6) {
+      $("scale").replaceChildren();
+      $("scale").hidden = true;
+    } else {
+      $("scale").innerHTML = outcomeScale.map(([lbl,tone]) => '<span class="'+tone+(lbl===r.verdict?" on":"")+'">'+lbl+'</span>').join("");
+      $("scale").hidden = false;
+    }
     $("range").textContent = values.length+" consecutive days";
     chart();
-    const score = (key,value,style) => '<div><span>'+key+'</span><b class="'+style+'">'+value+'</b></div>';
-    $("scores").innerHTML = score("Healing score",fmt(r.score_7d),d && r.score_7d>=0?"on":"") +
-      score("Retest score",fmt(r.score_6d),r.score_6d>=0?"on":"") +
-      score("Anomaly detection",!d?"N/A":r.anomaly_flag?"Abnormal":"Clear",!d?"":r.anomaly_flag?"review":"on");
+    const score = (key,value,style,cardTone,sub) => '<div class="'+cardTone+'"><span>'+key+'</span><b class="'+style+'">'+value+'</b><small>'+sub+'</small></div>';
+    const healSub = !d ? "Needs 7 days" : r.score_7d >= 0 ? "Triggered" : "Below threshold";
+    const healTone = d && r.score_7d >= 0 ? "ok" : "";
+    const retSub = r.score_6d >= 0 ? "Triggered" : "Below threshold";
+    const retTone = r.score_6d >= 0 ? "ok" : "";
+    const anomSub = !d ? "Needs 7 days" : r.anomaly_flag ? "Inspect plant" : "No anomaly";
+    const anomTone = !d ? "" : r.anomaly_flag ? "alert" : "ok";
+    $("scores").innerHTML =
+      score("Healing score",fmt(r.score_7d),d && r.score_7d>=0?"on":"",healTone,healSub) +
+      score("Retest score",fmt(r.score_6d),r.score_6d>=0?"on":"",retTone,retSub) +
+      score("Anomaly detection",!d?"N/A":r.anomaly_flag?"Abnormal":"Clear",!d?"":r.anomaly_flag?"review":"on",anomTone,anomSub);
     $("diagnostics").hidden = $("export").disabled = false;
     const line = (a,b) => '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
     $("metrics").innerHTML = '<p>The healing score uses seven days and the retest score uses six. Scores trigger at zero or above. They are not probabilities.</p>' +
